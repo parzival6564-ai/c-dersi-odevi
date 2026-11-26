@@ -80,8 +80,8 @@ namespace TeknikServisOtomasyonu
 
         // [BÖLÜM: Program > RunSelfTest]
         // [AMAÇ: Arayüzsüz duman testi; sonuçları uygulama klasöründe selftest.log dosyasına yazar]
-        // [İÇERİK: DB oluşturma, seed sayıları, login hash doğrulama, rapor sorguları,
-        //          stok düşümü + fazla stok reddi + stok iadesi (transaction). Başarılıysa 0, değilse 1 döner]
+        // [İÇERİK: DB oluşturma, seed sayıları, login hash doğrulama, rapor sorguları, transaction'lı silme,
+        //          PDF/Excel çıktıları ve iş katmanı testleri. Başarılıysa 0, değilse 1 döner]
         private static int RunSelfTest()
         {
             var log = new StringBuilder();
@@ -104,8 +104,6 @@ namespace TeknikServisOtomasyonu
                 var customers = new CustomerRepository();
                 var devices = new DeviceRepository();
                 var tickets = new TicketRepository();
-                var parts = new PartRepository();
-                var usedParts = new UsedPartRepository();
                 var reports = new ReportRepository();
 
                 // [BÖLÜM: RunSelfTest > Seed sayıları]
@@ -113,11 +111,14 @@ namespace TeknikServisOtomasyonu
                 Check("Users seeded", users.GetAll().Count >= 3, $"count={users.GetAll().Count}");
                 Check("Customers seeded", customers.GetAll().Count >= 5, $"count={customers.GetAll().Count}");
                 var allDevices = devices.GetAll();
-                Check("Devices seeded (polymorphic)", allDevices.OfType<Laptop>().Any() && allDevices.OfType<Smartphone>().Any(),
-                    $"laptops={allDevices.OfType<Laptop>().Count()}, phones={allDevices.OfType<Smartphone>().Count()}");
+                int laptops = allDevices.Count(d => d.DeviceType == Device.TypeLaptop);
+                int phones = allDevices.Count(d => d.DeviceType == Device.TypeSmartphone);
+                Check("Devices seeded (Laptop + Smartphone)", laptops > 0 && phones > 0 && laptops + phones == allDevices.Count,
+                    $"laptops={laptops}, phones={phones}");
                 Check("Tickets seeded", tickets.GetAll().Count >= 10, $"count={tickets.GetAll().Count}");
-                Check("Parts seeded", parts.GetAll().Count >= 9, $"count={parts.GetAll().Count}, lowStock={parts.GetLowStock().Count}");
-                Check("UsedParts seeded", usedParts.GetAll().Count >= 9, $"count={usedParts.GetAll().Count}");
+                var allTickets = tickets.GetAll();
+                Check("Tickets use only the 4 statuses", Enum.GetValues<TicketStatus>().All(st => allTickets.Any(t => t.Status == st)),
+                    string.Join(", ", allTickets.GroupBy(t => t.Status).Select(g => $"{g.Key}={g.Count()}")));
 
                 // [BÖLÜM: RunSelfTest > Login hash doğrulama]
                 // [AMAÇ: PBKDF2 hash'in doğru şifreyle eşleştiğini, yanlış şifreyle eşleşmediğini doğrular]
@@ -132,44 +133,25 @@ namespace TeknikServisOtomasyonu
                 // [BÖLÜM: RunSelfTest > Sorgu kontrolleri]
                 // [AMAÇ: JOIN'li fiş yükleme, arama ve rapor sorgularını çalıştırır]
                 var t1 = tickets.GetById(1);
-                Check("Ticket #1 with used parts", t1 != null && t1.UsedParts.Count == 2 && t1.TotalCost > t1.LaborCost,
-                    $"total={t1?.TotalCost}, customer={t1?.CustomerName}, device={t1?.DeviceInfo}");
+                Check("Ticket #1 loaded with JOIN data", t1 != null && t1.TotalCost == t1.LaborCost && t1.TechnicianName.Length > 0,
+                    $"total={t1?.TotalCost}, customer={t1?.CustomerName}, device={t1?.DeviceInfo}, tech={t1?.TechnicianName}");
                 Check("Tickets by technician", tech != null && tickets.GetByTechnician(tech.Id).Count > 0);
                 Check("Customer search", customers.Search("Yılmaz").Count >= 1);
                 Check("Device search", devices.Search("iPhone").Count >= 1);
-                var monthly = reports.GetMonthlyRevenue(6);
+                var monthly = reports.GetMonthlyRevenue(DateTime.Today.AddMonths(-5), DateTime.Today);
                 Check("Monthly revenue (6 months)", monthly.Count == 6 && monthly.Sum(m => m.Total) > 0,
                     string.Join(", ", monthly.Select(m => $"{m.Label}:{m.Total}")));
                 Check("Status counts", reports.GetStatusCounts().Sum(s => s.Count) == tickets.GetAll().Count);
-                var perf = reports.GetTechnicianPerformance(DateTime.Today.AddYears(-1), DateTime.Today);
-                Check("Technician performance", perf.Count == 2,
-                    string.Join(", ", perf.Select(p => $"{p.TechnicianName}:{p.CompletedCount}/{p.Revenue}")));
                 var stats = reports.GetDashboardStats();
-                Check("Dashboard stats", stats.TotalCustomers >= 5,
-                    $"open={stats.OpenTickets}, lowStock={stats.LowStockParts}, monthRevenue={stats.RevenueThisMonth}");
+                Check("Dashboard stats", stats.TotalCustomers >= 5 && stats.OpenTickets > 0 && stats.TotalRevenue > stats.RevenueThisMonth,
+                    $"open={stats.OpenTickets}, completedThisMonth={stats.CompletedThisMonth}, monthRevenue={stats.RevenueThisMonth}, total={stats.TotalRevenue}");
 
-                // [BÖLÜM: RunSelfTest > Stok transaction testi]
-                // [AMAÇ: AddWithStockDecrease stoğu düşürür, fazla adedi reddeder; DeleteWithStockRestore iade eder]
-                var ssd = parts.GetAll().First(p => p.PartCode == "SSD-512-NVME");
-                int before = ssd.StockQuantity;
-                int newId = usedParts.AddWithStockDecrease(new UsedPart { TicketId = 8, PartId = ssd.Id, Quantity = 2 });
-                int afterAdd = parts.GetById(ssd.Id)!.StockQuantity;
-                Check("AddWithStockDecrease decreases stock", afterAdd == before - 2, $"{before} -> {afterAdd}");
-
-                bool rejected = false;
-                try
-                {
-                    usedParts.AddWithStockDecrease(new UsedPart { TicketId = 8, PartId = ssd.Id, Quantity = 9999 });
-                }
-                catch (InvalidOperationException ex)
-                {
-                    rejected = true;
-                    log.AppendLine($"     (expected) {ex.Message}");
-                }
-                Check("Over-stock rejected", rejected && parts.GetById(ssd.Id)!.StockQuantity == afterAdd);
-
-                usedParts.DeleteWithStockRestore(newId);
-                Check("DeleteWithStockRestore restores stock", parts.GetById(ssd.Id)!.StockQuantity == before);
+                // [BÖLÜM: Program > RunSelfTest > Transaction'lı silme testi]
+                // [AMAÇ: TicketRepository.Delete'in transaction içinde fişi sildiğini ve olmayan fişte false döndüğünü doğrular]
+                // [İÇERİK: Geçici bir fiş eklenir, silinir, tekrar aranır]
+                var temp = new ServiceTicket { DeviceId = 1, TechnicianId = tech?.Id, ProblemDescription = "Self-test temporary ticket", LaborCost = 10m };
+                int tempId = tickets.Add(temp);
+                Check("Transactional delete", tickets.Delete(tempId) && tickets.GetById(tempId) == null && !tickets.Delete(tempId));
 
                 // [BÖLÜM: RunSelfTest > Utilities testi]
                 // [AMAÇ: Logger, PDF fiş, PDF tablo raporu ve Excel export'un dosya ürettiğini doğrular]

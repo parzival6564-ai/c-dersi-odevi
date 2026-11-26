@@ -1,4 +1,4 @@
-// [DOSYA: Customer.cs] [KATMAN: Entities]
+﻿// [DOSYA: Customer.cs] [KATMAN: Entities]
 // [AÇIKLAMA: Servise cihaz getiren müşteriyi temsil eden varlık sınıfı]
 
 namespace TeknikServisOtomasyonu.Entities
@@ -48,8 +48,9 @@ namespace TeknikServisOtomasyonu.Entities
         // [İÇERİK: Null olabilir; veritabanında Customers.Address sütunu]
         public string? Address { get; set; }
 
-        // [BÖLÜM: Customer > ToString]
-        // [AMAÇ: ComboBox'ta müşteri adı + telefon gösterimi]
+        // [BÖLÜM: Entities > Customer > ToString (override - polimorfizm)]
+        // [AMAÇ: object.ToString() metodunu ezerek müşteriyi okunabilir biçimde döndürür]
+        // [İÇERİK: ComboBox müşteri nesnesini listelerken bu metodu çağırır → "Ahmet Yılmaz - 0532..."]
         public override string ToString() => $"{FullName} - {Phone}";
     }
 }

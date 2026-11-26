@@ -22,7 +22,7 @@ namespace TeknikServisOtomasyonu.DataAccess
 
         // [BÖLÜM: DataAccess > DatabaseInitializer > SeedPath]
         // [AMAÇ: Örnek veri betiğinin (seed.sql) tam yolu]
-        // [İÇERİK: İlk kurulumda demo müşteri/cihaz/parça/fiş/kullanılan parça verilerini yükler (kullanıcılar kodla hash'lenerek eklenir)]
+        // [İÇERİK: İlk kurulumda demo müşteri/cihaz/fiş verilerini yükler (kullanıcılar kodla hash'lenerek eklenir)]
         private static string SeedPath => Path.Combine(ScriptFolder, "seed.sql");
 
         // [BÖLÜM: DatabaseInitializer > Varsayılan kullanıcılar]
@@ -109,8 +109,8 @@ namespace TeknikServisOtomasyonu.DataAccess
                 var (hash, salt) = PasswordHasher.HashPassword(u.Password);
                 using var command = connection.CreateCommand();
                 command.Transaction = transaction;
-                command.CommandText = @"INSERT INTO Users (Username, PasswordHash, Salt, FullName, Role, IsActive)
-                                        VALUES (@username, @hash, @salt, @fullName, @role, 1);";
+                command.CommandText = @"INSERT INTO Users (Username, PasswordHash, Salt, FullName, Role)
+                                        VALUES (@username, @hash, @salt, @fullName, @role);";
                 command.AddParam("@username", u.Username);
                 command.AddParam("@hash", hash);
                 command.AddParam("@salt", salt);

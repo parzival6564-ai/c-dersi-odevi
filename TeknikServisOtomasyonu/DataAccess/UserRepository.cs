@@ -1,4 +1,4 @@
-// [DOSYA: UserRepository.cs] [KATMAN: DataAccess]
+﻿// [DOSYA: UserRepository.cs] [KATMAN: DataAccess]
 // [AÇIKLAMA: Users tablosu için CRUD ve kullanıcıya özel sorguları ADO.NET ile yapan sınıf]
 
 using Microsoft.Data.Sqlite;
@@ -8,13 +8,13 @@ namespace TeknikServisOtomasyonu.DataAccess
 {
     // [BÖLÜM: DataAccess > UserRepository]
     // [AMAÇ: Kullanıcı kayıtlarının veritabanı işlemleri (IRepository<User> uygulaması)]
-    // [İÇERİK: CRUD + GetByUsername, GetTechnicians, UsernameExists, UpdatePassword, SetActive]
+    // [İÇERİK: CRUD + GetByUsername, GetTechnicians, UsernameExists, UpdatePassword]
     public class UserRepository : IRepository<User>
     {
         // [BÖLÜM: UserRepository > Ortak SELECT]
         // [AMAÇ: Tüm okuma metotlarının kullandığı sütun listesi]
         private const string SelectSql =
-            "SELECT Id, Username, PasswordHash, Salt, FullName, Role, IsActive, CreatedAt FROM Users";
+            "SELECT Id, Username, PasswordHash, Salt, FullName, Role, CreatedAt FROM Users";
 
         // [BÖLÜM: UserRepository > GetAll]
         // [AMAÇ: Tüm kullanıcıları ad soyada göre sıralı getirir (READ)]
@@ -60,12 +60,13 @@ namespace TeknikServisOtomasyonu.DataAccess
         }
 
         // [BÖLÜM: UserRepository > GetTechnicians]
-        // [AMAÇ: Fiş atama ComboBox'ı için aktif teknisyenleri getirir]
+        // [AMAÇ: Tüm teknisyenleri getirir]
+        // [İÇERİK: TicketManager, Admin yeni fiş açtığında bu listeden rastgele bir teknisyen seçer]
         public List<User> GetTechnicians()
         {
             try
             {
-                return Query(SelectSql + " WHERE Role = 'Technician' AND IsActive = 1 ORDER BY FullName;");
+                return Query(SelectSql + " WHERE Role = 'Technician' ORDER BY FullName;");
             }
             catch (Exception ex)
             {
@@ -101,15 +102,14 @@ namespace TeknikServisOtomasyonu.DataAccess
             {
                 using var connection = DbConnectionHelper.CreateConnection();
                 using var command = connection.CreateCommand();
-                command.CommandText = @"INSERT INTO Users (Username, PasswordHash, Salt, FullName, Role, IsActive, CreatedAt)
-                                        VALUES (@username, @hash, @salt, @fullName, @role, @isActive, @createdAt);
+                command.CommandText = @"INSERT INTO Users (Username, PasswordHash, Salt, FullName, Role, CreatedAt)
+                                        VALUES (@username, @hash, @salt, @fullName, @role, @createdAt);
                                         SELECT last_insert_rowid();";
                 command.AddParam("@username", entity.Username);
                 command.AddParam("@hash", entity.PasswordHash);
                 command.AddParam("@salt", entity.Salt);
                 command.AddParam("@fullName", entity.FullName);
                 command.AddParam("@role", entity.Role.ToString());
-                command.AddParam("@isActive", entity.IsActive ? 1 : 0);
                 command.AddParam("@createdAt", DbConnectionHelper.ToDbDate(entity.CreatedAt));
                 entity.Id = Convert.ToInt32(command.ExecuteScalar());
                 return entity.Id;
@@ -133,11 +133,10 @@ namespace TeknikServisOtomasyonu.DataAccess
                 using var connection = DbConnectionHelper.CreateConnection();
                 using var command = connection.CreateCommand();
                 command.CommandText = @"UPDATE Users SET Username = @username, FullName = @fullName,
-                                        Role = @role, IsActive = @isActive WHERE Id = @id;";
+                                        Role = @role WHERE Id = @id;";
                 command.AddParam("@username", entity.Username);
                 command.AddParam("@fullName", entity.FullName);
                 command.AddParam("@role", entity.Role.ToString());
-                command.AddParam("@isActive", entity.IsActive ? 1 : 0);
                 command.AddParam("@id", entity.Id);
                 return command.ExecuteNonQuery() > 0;
             }
@@ -168,25 +167,6 @@ namespace TeknikServisOtomasyonu.DataAccess
             catch (Exception ex)
             {
                 throw new DataAccessException($"Password of user #{userId} could not be updated.", ex);
-            }
-        }
-
-        // [BÖLÜM: UserRepository > SetActive]
-        // [AMAÇ: Kullanıcıyı silmeden pasif/aktif yapar (pasif kullanıcı giriş yapamaz)]
-        public bool SetActive(int userId, bool isActive)
-        {
-            try
-            {
-                using var connection = DbConnectionHelper.CreateConnection();
-                using var command = connection.CreateCommand();
-                command.CommandText = "UPDATE Users SET IsActive = @isActive WHERE Id = @id;";
-                command.AddParam("@isActive", isActive ? 1 : 0);
-                command.AddParam("@id", userId);
-                return command.ExecuteNonQuery() > 0;
-            }
-            catch (Exception ex)
-            {
-                throw new DataAccessException($"User #{userId} status could not be changed.", ex);
             }
         }
 
@@ -238,7 +218,6 @@ namespace TeknikServisOtomasyonu.DataAccess
                 Salt = reader.GetStringOrEmpty("Salt"),
                 FullName = reader.GetStringOrEmpty("FullName"),
                 Role = Enum.TryParse<UserRole>(reader.GetStringOrEmpty("Role"), out var role) ? role : UserRole.Technician,
-                IsActive = reader.GetBool("IsActive"),
                 CreatedAt = reader.GetDate("CreatedAt")
             };
         }

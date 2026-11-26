@@ -1,4 +1,4 @@
-// [DOSYA: AuthService.cs] [KATMAN: Business]
+﻿// [DOSYA: AuthService.cs] [KATMAN: Business]
 // [AÇIKLAMA: Kullanıcı girişi, çıkışı ve şifre değiştirme işlemlerini yöneten kimlik doğrulama servisi]
 
 using TeknikServisOtomasyonu.DataAccess;
@@ -8,7 +8,7 @@ namespace TeknikServisOtomasyonu.Business
 {
     // [BÖLÜM: Business > AuthService]
     // [AMAÇ: Kullanıcı adı/şifre doğrulayıp oturumu başlatmak ve şifre değişikliğini güvenli yapmak]
-    // [İÇERİK: PBKDF2 doğrulama (PasswordHasher), pasif kullanıcı engeli, genel hata mesajı (kullanıcı adı ifşa edilmez)]
+    // [İÇERİK: PBKDF2 doğrulama (PasswordHasher), genel hata mesajı (kullanıcı adı ifşa edilmez)]
     public class AuthService : ManagerBase
     {
         // [BÖLÜM: AuthService > Sabitler ve bağımlılıklar]
@@ -32,7 +32,7 @@ namespace TeknikServisOtomasyonu.Business
 
         // [BÖLÜM: AuthService > Login]
         // [AMAÇ: Kimlik bilgilerini doğrular, başarılıysa Session.Start ile oturumu açar]
-        // [İÇERİK: Boş alan kontrolü → kullanıcıyı bul → şifre doğrula → aktiflik kontrolü → oturum başlat]
+        // [İÇERİK: Boş alan kontrolü → kullanıcıyı bul → şifre doğrula → oturum başlat]
         public User Login(string username, string password)
         {
             // [BÖLÜM: Login > Giriş doğrulama]
@@ -49,11 +49,6 @@ namespace TeknikServisOtomasyonu.Business
                 User? user = _userRepository.GetByUsername(username.Trim());
                 if (user == null || !PasswordHasher.Verify(password, user.PasswordHash, user.Salt))
                     throw new BusinessException(InvalidCredentialsMessage);
-
-                // [BÖLÜM: Login > Aktiflik kontrolü]
-                // [AMAÇ: Pasife alınmış hesap doğru şifreyle bile giriş yapamaz]
-                if (!user.IsActive)
-                    throw new BusinessException("This account is inactive. Please contact the administrator.");
 
                 Session.Start(user);
                 return user;

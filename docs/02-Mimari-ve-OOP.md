@@ -3,199 +3,90 @@
 ## Katmanlı Mimari
 
 ```mermaid
-flowchart TB
-    subgraph UI["Forms (Sunum katmanı)"]
-        LF[LoginForm] --> MD[MainDashboardForm]
-        MD --> CF[CustomerForm] & DF[DeviceForm] & TF[TicketManagementForm] & PF[PartsForm] & UF[UserManagementForm] & RF[ReportsForm]
-    end
-    subgraph BL["Business (İş katmanı)"]
-        MB[ManagerBase.Execute] --- CM[CustomerManager] & DM[DeviceManager] & TM[TicketManager] & IM[InventoryManager] & UM[UserManager] & RS[ReportService]
-        AS[AuthService] --- SS[Session] --- PH[PasswordHasher]
-        VH[ValidationHelper / ValidationResult]
-    end
-    subgraph DA["DataAccess (Veri katmanı)"]
-        IR["IRepository&lt;T&gt;"] --- REPO[User/Customer/Device/Ticket/Part/UsedPart Repository]
-        RR[ReportRepository]
-        DB[DbConnectionHelper] --- DI[DatabaseInitializer]
-    end
-    SQL[(SQLite: teknikservis.db)]
-    ENT["Entities (tüm katmanlarda ortak model)"]
-    UT["Utilities: UiTheme, Logger, Formatters, DialogHelper, PdfReceiptGenerator, ExcelExportHelper"]
-
-    UI -->|yalnız Manager/Service çağırır| BL
-    BL -->|Repository çağırır| DA
-    DA -->|parametreli SQL| SQL
-    ENT -.-> UI & BL & DA
-    UT -.-> UI
+flowchart TD
+    F["Forms (WinForms arayüz)<br/>LoginForm, MainDashboardForm, CustomerForm, DeviceForm,<br/>TicketManagementForm, UserManagementForm, ReportsForm"]
+    B["Business (iş kuralları)<br/>AuthService, Session, *Manager, ReportService, ValidationHelper"]
+    D["DataAccess (ADO.NET)<br/>IRepository&lt;T&gt;, *Repository, DbConnectionHelper, DatabaseInitializer"]
+    DB[("SQLite<br/>teknikservis.db")]
+    E["Entities<br/>BaseEntity, User, Customer, Device, ServiceTicket"]
+    U["Utilities<br/>UiTheme, Logger, PdfReceiptGenerator, ExcelExportHelper"]
+    F --> B --> D --> DB
+    F -.-> E
+    B -.-> E
+    D -.-> E
+    F -.-> U
 ```
 
-**Kural:** Form asla repository veya SQL'e dokunmaz; tek giriş noktası Business katmanıdır. Böylece doğrulama, yetki ve hata çevirisi tek yerde olur, arayüz değişse bile iş kuralları değişmez.
+- **Form SQL bilmez.** Her işlem bir Manager'dan geçer; yetki (`Session.RequireAdmin`), doğrulama (`ValidationHelper`) ve hata çevirisi tek yerde yapılır.
+- **Hata zinciri:** `SqliteException → DataAccessException (repository) → BusinessException (ManagerBase.Execute) → kullanıcıya anlaşılır mesaj (DialogHelper)`. Beklenmeyen hatalar `Logger` ile `logs/app.log` dosyasına yazılır.
 
-| Katman | Sorumluluk | Hata tipi |
-|---|---|---|
-| **Forms** | Kullanıcı girişi, ön doğrulama (ErrorProvider), gösterim, mesaj kutuları | `BusinessException` yakalar, beklenmeyeni `FormHelper.ShowUnexpectedError` ile loglar |
-| **Business** | İş kuralları, yetki (Session), doğrulama, durum makinesi | `BusinessException` fırlatır |
-| **DataAccess** | Bağlantı, parametreli SQL, entity eşleme, transaction | `DataAccessException` fırlatır |
-| **Entities** | Veri modeli + kendi kendini koruyan setter'lar | `ArgumentException` (setter) |
-| **Utilities** | Tema, log, biçimlendirme, PDF/Excel | — |
+## OOP İlkeleri — Nerede?
 
-## Sınıflar (her biri bir satır)
-
-### Entities
-| Sınıf | Görev |
-|---|---|
-| `BaseEntity` (abstract) | `Id` + `CreatedAt`; tüm varlıkların atası, `IRepository<T>` kısıtı |
-| `Enums` | `UserRole`, `TicketStatus` (7 durum), `TicketPriority` |
-| `User` | Kullanıcı; hash/salt, rol, `IsAdmin`, aktiflik |
-| `Customer` | Müşteri; ad ve telefon setter'da korunur |
-| `Device` (abstract) | Cihaz atası; `abstract GetDeviceType()`, `virtual GetSummary()` |
-| `Laptop` / `Smartphone` | Türe özel alanlar (Processor/RamGb, Imei) + override'lar |
-| `ServiceTicket` | Fiş; `PartsTotal`, `TotalCost` hesaplanan özellikler |
-| `Part` | Yedek parça; `IsLowStock` |
-| `UsedPart` | Fiş-parça satırı; `LineTotal = Quantity × UnitPrice` |
-| `ReportModels` | DTO'lar: `StatusCount`, `MonthlyRevenue`, `TechnicianPerformance`, `DashboardStats` |
-
-### DataAccess
-| Sınıf | Görev |
-|---|---|
-| `IRepository<T>` | Generic CRUD sözleşmesi (`where T : BaseEntity`) |
-| `DbConnectionHelper` | Bağlantı cümlesi, `CreateConnection` (+ FK PRAGMA), parametre ve okuma extension metotları |
-| `DatabaseInitializer` | DB yoksa şema + kullanıcı + seed (tek transaction) |
-| `DataAccessException` | Veri katmanı özel istisnası |
-| `UserRepository` | Kullanıcı CRUD, `GetByUsername`, `GetTechnicians`, `UsernameExists`, `UpdatePassword`, `SetActive` |
-| `CustomerRepository` | Müşteri CRUD, `Search`, `HasDevices` |
-| `DeviceRepository` | Cihaz CRUD, `GetByCustomer`, `Search`, `HasTickets`, polimorfik `Map` |
-| `TicketRepository` | Fiş CRUD + JOIN'li listeler, `UpdateStatus`, stok iadeli `Delete` |
-| `PartRepository` | Parça CRUD, `GetLowStock` |
-| `UsedPartRepository` | Stok düşümlü/iadeli parça satırı işlemleri (transaction) |
-| `ReportRepository` | GROUP BY rapor sorguları (durum dağılımı, aylık gelir, teknisyen performansı, dashboard) |
-
-### Business
-| Sınıf | Görev |
-|---|---|
-| `ManagerBase` (abstract) | `Execute` ile ortak try-catch ve hata çevirisi |
-| `BusinessException` | Kullanıcıya gösterilecek iş kuralı hatası |
-| `Session` (static) | Oturumdaki kullanıcı, `RequireLogin`, `RequireAdmin` |
-| `AuthService` | Login, Logout, ChangePassword |
-| `PasswordHasher` | PBKDF2 hash + doğrulama |
-| `ValidationHelper` / `ValidationResult` | Alan kuralları (e-posta, telefon, IMEI Luhn, şifre, tarih aralığı) ve hata toplama |
-| `CustomerManager` | Müşteri kuralları (cihazı olan silinemez) |
-| `DeviceManager` | `CreateDevice` fabrikası, müşteri varlık kontrolü, fişi olan cihaz silinemez |
-| `TicketManager` | Fiş yaşam döngüsü, durum makinesi, rol filtresi, parça ekleme/çıkarma, toplam |
-| `InventoryManager` | Parça CRUD + restock (yalnız Admin), düşük stok uyarısı |
-| `UserManager` | Kullanıcı yönetimi (yalnız Admin), son aktif admin koruması |
-| `ReportService` | Rapor verisi + PDF/Excel için `DataTable` üretimi |
-| `BusinessSelfTest` | `--selftest` içinde iş kuralı testleri |
-
-### Utilities ve Forms
-| Sınıf | Görev |
-|---|---|
-| `UiTheme` | Renk paleti, fontlar, buton/grid/etiket stilleri, KPI kartı |
-| `Logger` | `logs/app.log` dosyasına thread-safe (lock) INFO/WARNING/ERROR yazar |
-| `Formatters` | tr-TR para (₺) ve tarih biçimi |
-| `DialogHelper` | Standart bilgi/uyarı/hata/onay mesaj kutuları |
-| `PdfReceiptGenerator` | QuestPDF ile servis fişi ve tablo raporu PDF'i |
-| `ExcelExportHelper` | ClosedXML ile DataTable/DataGridView → .xlsx |
-| `FormHelper` | Grafik çizimi (ScottPlot pasta/bar), `ComboItem`, ortak hata gösterimi |
-| `*Form` + `*.Designer.cs` | Her ekranın olay kodu (.cs) ve Designer tarafından üretilen kontrol kodu (partial class) |
-
-## OOP İlkeleri — Kodda Nerede?
-
-### 1. Kalıtım (Inheritance)
-- `Entities/BaseEntity.cs` → `User`, `Customer`, `Device`, `ServiceTicket`, `Part`, `UsedPart` hepsi `Id`/`CreatedAt` miras alır.
-- `Entities/Device.cs` (abstract) → `Laptop.cs`, `Smartphone.cs`.
-- `Business/ManagerBase.cs` → tüm Manager'lar ve `ReportService` (`Execute` miras alınır).
-- Özel istisnalar `Exception`'dan türer: `BusinessException`, `DataAccessException`.
-
-### 2. Polimorfizm (Polymorphism)
-| Yer | Ne oluyor? |
-|---|---|
-| `Device.GetDeviceType()` (abstract) | `Laptop` → `"Laptop"`, `Smartphone` → `"Smartphone"`; `DeviceRepository` INSERT/UPDATE'te `entity.GetDeviceType()` yazar — tip bilinmeden doğru değer gider |
-| `Device.GetSummary()` (virtual) | Alt sınıflar türe özel bilgi ekler; `ToString()` bunu çağırır → fiş ekranındaki cihaz ComboBox'ı her cihazın kendi özetini gösterir |
-| `DeviceRepository.Map` | Satırdaki `DeviceType`'a göre `new Laptop` / `new Smartphone` üretir, `Device` olarak döner |
-| `DeviceManager.CreateDevice(string)` | **Fabrika metodu**: seçilen tür adına göre doğru alt sınıfı üretir (abstract sınıf `new`lenemez) |
-| `DeviceForm` | `if (device is Laptop laptop)` kalıbıyla çalışma zamanında tip kontrolü yapıp türe özel alanları doldurur |
-| Overload | `ValidationHelper.NonNegative(int/decimal)`, `Positive(int/decimal)`, `DbConnectionHelper.ToDbDate(DateTime/DateTime?)` |
-
-### 3. Kapsülleme (Encapsulation)
-- Korunan setter'lar: `Customer.FullName/Phone`, `Device.Brand/Model`, `Laptop.RamGb`, `ServiceTicket.ProblemDescription/LaborCost`, `Part` stok/fiyat, `UsedPart.Quantity/UnitPrice` → geçersiz değerde `ArgumentException`.
-- `Session.CurrentUser { get; private set; }` — dışarıdan değiştirilemez, yalnız `Start/End`.
-- `ValidationResult.Errors` → `IReadOnlyList<string>`; ekleme yalnız `Add` ile.
-- `TicketManager.AllowedTransitions` → `private static readonly`.
-
-### 4. Soyutlama (Abstraction)
-- `abstract class Device`: "cihaz" kavramı tanımlı ama tek başına nesnesi üretilemez.
-- `interface IRepository<T>`: Ne yapılacağını söyler (`GetAll/GetById/Add/Update/Delete`), nasıl yapılacağını her repository kendisi belirler.
-- `abstract class ManagerBase`, `abstract class BaseEntity`.
-
-### 5. Generics
-- `IRepository<T> where T : BaseEntity` — tek sözleşme, 6 entity.
-- `ManagerBase.Execute<T>(Func<T> operation)` — her dönüş tipi için aynı hata yönetimi.
-- `List<T>`, `IReadOnlyDictionary<TicketStatus, TicketStatus[]>`, `IReadOnlyList<T>`.
-
-### Abstract class mı, interface mi?
-| | `Device` (abstract class) | `IRepository<T>` (interface) |
-|---|---|---|
-| Ortak **durum/kod** var mı? | Evet: Brand, Model, setter doğrulaması, `GetSummary()` varsayılanı | Hayır, yalnız sözleşme |
-| Neden? | "is-a" ilişkisi: Laptop **bir** Device'tır | "can-do": her repository CRUD **yapabilir** |
-
-## Hata Yönetimi ve Loglama Akışı
-
-```mermaid
-flowchart LR
-    A[SqliteException] -->|Repository catch| B[DataAccessException]
-    B -->|ManagerBase.Execute| C[BusinessException]
-    D["ArgumentException (entity setter)"] -->|Execute: parametre eki atılır| C
-    E[InvalidOperationException<br/>ör. yetersiz stok] -->|Execute| C
-    C -->|Form catch| F[DialogHelper.ShowError<br/>anlaşılır mesaj]
-    G[Beklenmeyen Exception] -->|Form catch| H[FormHelper.ShowUnexpectedError + Logger.Error]
-    I[Yakalanmamış hata] -->|Application.ThreadException /<br/>AppDomain.UnhandledException| J[Program.HandleFatalError + Logger.Error]
+### 1. Kalıtım (Inheritance) — ana örnek: `BaseEntity`
+```csharp
+public abstract class BaseEntity { public int Id { get; set; } public DateTime CreatedAt { get; set; } }
+public class User : BaseEntity { ... }
+public class Customer : BaseEntity { ... }
+public class Device : BaseEntity { ... }
+public class ServiceTicket : BaseEntity { ... }
 ```
+- Tüm tabloların ortak alanları (Id, CreatedAt) **tek yerde** tanımlanır; 4 varlık bunları kalıtımla alır.
+- İkinci örnek: `ManagerBase` → `CustomerManager`, `DeviceManager`, `TicketManager`, `UserManager`, `AuthService`, `ReportService` (ortak `Execute` hata çevirisi).
+- Üçüncü örnek: tüm formlar `Form` sınıfından türer; `BusinessException`/`DataAccessException` → `Exception`.
 
-- İç istisna (`InnerException`) her çeviride korunur → log'da asıl sebep görünür.
-- `Logger` (`Utilities/Logger.cs`): `logs/app.log`, `lock` ile eşzamanlı yazma güvenli; başarısız girişler `Logger.Warning` ile kaydedilir.
+### 2. Polimorfizm — `ToString()` override'ları
+Her varlık `object.ToString()` metodunu kendi biçiminde ezer:
+
+| Sınıf | `ToString()` sonucu | Nerede kullanılır? |
+|---|---|---|
+| `Customer` | `Ahmet Yılmaz - 05321234567` | Fiş formundaki müşteri ComboBox'ı |
+| `Device` | `[Laptop] Lenovo ThinkPad T14` | Fiş formundaki cihaz ComboBox'ı, silme onayı |
+| `User` | `Murat Arslan (tech)` | Log ve listeler |
+| `ServiceTicket` | `#7 - Dell Inspiron (InRepair)` | Log mesajları |
+
+ComboBox'a nesnenin kendisi eklenir (`cmbDevice.Items.Add(device)`); ComboBox hangi tür olduğunu bilmeden `ToString()` çağırır → **çalışma zamanında doğru sürüm** çalışır.
+
+### 3. Soyutlama (Abstraction) — `IRepository<T>` ve abstract sınıflar
+```csharp
+public interface IRepository<T> where T : BaseEntity
+{
+    List<T> GetAll(); T? GetById(int id); int Add(T entity); bool Update(T entity); bool Delete(int id);
+}
+```
+- `UserRepository`, `CustomerRepository`, `DeviceRepository`, `TicketRepository` aynı CRUD sözleşmesini uygular.
+- **Generic kısıt** `where T : BaseEntity` → yalnız varlık sınıfları kullanılabilir (kalıtım + generic birlikte).
+- `BaseEntity` ve `ManagerBase` **abstract**'tır; doğrudan örneklenemez.
+
+### 4. Kapsülleme (Encapsulation)
+- Zorunlu alanlar `private` alan + doğrulamalı `set` ile korunur: `Customer.FullName/Phone`, `Device.Brand/Model`, `ServiceTicket.ProblemDescription/LaborCost` (negatif fiyat → `ArgumentException`).
+- `Session.CurrentUser { get; private set; }` — oturum yalnız `Start/End` ile değişir.
+
+## Neden `DeviceType` bir metin sütunu?
+Eski tasarımda `Laptop` ve `Smartphone` ayrı alt sınıflardı; ama iki tür arasında **davranış farkı kalmadı** (aynı alanlar: marka, model, seri no, garanti). Ayrı sınıf, fabrika metodu ve tür-özel sütunlar yalnız karmaşıklık ekliyordu. Şimdi `Device.DeviceType` düz metindir (`"Laptop"` / `"Smartphone"`), geçerli değerler `Device.TypeLaptop/TypeSmartphone` sabitleri + `ValidationHelper.IsValidDeviceType` + veritabanı `CHECK` kısıtı ile korunur. Kalıtım örneği olarak `BaseEntity` hiyerarşisi kullanılır.
+
+## Teknisyen Ataması (`TicketManager.ChooseTechnician`)
+```csharp
+if (!currentUser.IsAdmin) return currentUser.Id;                 // teknisyen → kendisi
+List<User> technicians = _userRepository.GetTechnicians();
+if (technicians.Count == 0) return null;                          // teknisyen yoksa atanmamış
+return technicians[Random.Shared.Next(technicians.Count)].Id;     // Admin → rastgele teknisyen
+```
+Arayüzde teknisyen seçimi yoktur; atanan kişi fiş detayında salt-okunur etikette gösterilir ("Technician: Murat Arslan"). Teknisyen rolündeki kullanıcı yalnız kendi fişlerini görür (`GetTicketsForCurrentUser`, `FilterForCurrentUser`).
+
+## Durum Akışı
+`Received → InRepair → Completed → Delivered` — yalnız bir adım ileri (`CanTransition`), Delivered son durum (`IsFinalStatus`). Completed/Delivered'a geçerken `CompletedDate` atanır (`ApplyStatus`). Ayrıntı ve diyagram: [01-Veritabani.md](01-Veritabani.md).
 
 ## Güvenlik
+- **Şifre:** PBKDF2-SHA256, 100.000 iterasyon, 16 byte rastgele salt; karşılaştırma `CryptographicOperations.FixedTimeEquals` (`PasswordHasher`).
+- **SQL Injection:** tüm sorgular parametreli (`command.AddParam("@id", id)`); kullanıcı metni SQL'e asla birleştirilmez.
+- **Roller:** `Session.RequireAdmin()` iş katmanında kontrol edilir (arayüzde butonu gizlemek yalnız kolaylıktır).
+- **Kullanıcı kuralları:** kişi kendini silemez / kendi Admin rolünü kaldıramaz; sistemde en az bir Admin kalır.
+- **Giriş:** genel hata mesajı (kullanıcı adının var olup olmadığı ifşa edilmez), 3 hatalı denemede kısa kilit.
 
-| Konu | Uygulama | Dosya |
-|---|---|---|
-| Şifre saklama | PBKDF2-SHA256, 100.000 iterasyon, 16 byte rastgele salt, 32 byte hash, Base64 | `Business/PasswordHasher.cs` |
-| Şifre doğrulama | Aynı salt ile yeniden hash + `CryptographicOperations.FixedTimeEquals` (zamanlama saldırısına karşı) | `PasswordHasher.Verify` |
-| Kullanıcı adı numaralandırma | Kullanıcı yok / şifre yanlış → **aynı** genel mesaj | `AuthService.Login` |
-| Kaba kuvvet | 3 hatalı denemede 10 saniye kilit (Timer) | `Forms/LoginForm.cs` |
-| SQL Injection | Tüm sorgular `@parametre` (`AddParam`); kullanıcı girdisi asla string birleştirilmez | `DataAccess/*Repository.cs` |
-| Yetki | `Session.RequireLogin()` / `RequireAdmin()` **iş katmanında**; menü gizleme yalnız kolaylık | `Business/Session.cs`, Manager'lar |
-| Satır düzeyi yetki | Teknisyen yalnız kendisine atanmış fişi görür/değiştirir (`FilterForCurrentUser`, `EnsureCanAccess`) | `Business/TicketManager.cs` |
-| Sistem kilitlenmesini önleme | Son aktif Admin silinemez/pasifleştirilemez/rolü düşürülemez | `UserManager.EnsureAnotherActiveAdminExists` |
+## Doğrulama
+- `ValidationHelper` kural metotları (`Required`, `MinLength`, `Phone`, `OptionalEmail`, `NonNegative`, `DateRange`, `IsValidDeviceType`) hem formlarda (`ErrorProvider`) hem manager'larda kullanılır → aynı kural iki yerde yazılmaz.
+- `ValidationResult` tüm hataları toplayıp tek `BusinessException` ile bildirir.
 
-**Admin'e özel işlemler:** kullanıcı yönetimi (tümü), parça ekleme/güncelleme/silme/restock, fiş silme, teknisyen atama/değiştirme.
-
-## Servis Fişi Durum Makinesi
-
-`TicketManager.AllowedTransitions` sözlüğünde tanımlıdır; `ChangeStatus` tanımsız geçişi reddeder, arayüzdeki "Move to" listesi yalnız `GetAllowedNextStatuses` sonucunu gösterir.
-
-```mermaid
-stateDiagram-v2
-    [*] --> Received : CreateTicket
-    Received --> Diagnosing
-    Diagnosing --> WaitingForParts
-    Diagnosing --> InRepair
-    WaitingForParts --> InRepair
-    InRepair --> WaitingForParts
-    InRepair --> Completed : Diagnosis zorunlu
-    Completed --> Delivered
-    Received --> Cancelled
-    Diagnosing --> Cancelled
-    WaitingForParts --> Cancelled
-    InRepair --> Cancelled
-    Completed --> Cancelled
-    Delivered --> [*]
-    Cancelled --> [*]
-```
-
-- **Completed**'a geçerken teşhis (`Diagnosis`) boşsa reddedilir.
-- `Completed`/`Delivered`'da `CompletedDate` otomatik dolar (`TicketRepository.UpdateStatus`, `COALESCE` ile ilk değer korunur).
-- `Delivered` ve `Cancelled` **son durumdur** (`IsFinalStatus`): fiş artık düzenlenemez, parça eklenemez (`EnsureCanModify`).
-
-## Maliyet Hesabı
-`Toplam = LaborCost + Σ(UsedPart.Quantity × UsedPart.UnitPrice)` — `ServiceTicket.TotalCost`, `TicketManager.CalculateTotal`. Parça satırları yüklü değilse SQL ile hesaplanan `PartsTotalFromDb` kullanılır.
+## Arayüz ve Tema
+- Formlar Visual Studio Designer uyumludur: `InitializeComponent` yalnız düz serileştirilebilir kod içerir; renkler kurucuda `ApplyTheme()` ile `UiTheme`'dan uygulanır.
+- `UiTheme` "Calm Blue-Grey" paleti: yan menü `#3B4A5C`, zemin `#E8EDF2`, kartlar `#F7F9FB`, vurgu `#6C9BD2`; durumlar pastel "hap" olarak çizilir (`DrawStatusPill`).

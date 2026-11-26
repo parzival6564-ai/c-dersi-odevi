@@ -7,19 +7,14 @@ using TeknikServisOtomasyonu.Entities;
 namespace TeknikServisOtomasyonu.DataAccess
 {
     // [BÖLÜM: DataAccess > ReportRepository]
-    // [AMAÇ: Durum dağılımı, aylık gelir, teknisyen performansı, tarih aralığı geliri ve KPI sorguları]
-    // [İÇERİK: Gelir = Completed/Delivered fişlerin (İşçilik + Σ parça); tarih filtresi CompletedDate üzerinden.
+    // [AMAÇ: Durum özeti, aylık gelir ve dashboard KPI sorguları]
+    // [İÇERİK: Gelir = Completed/Delivered fişlerin LaborCost toplamı; tarih filtresi CompletedDate üzerinden.
     //          IRepository uygulamaz çünkü kayıt ekleme/silme yapmaz (yalnız okuma)]
     public class ReportRepository
     {
-        // [BÖLÜM: ReportRepository > Parça toplamı alt sorgusu]
-        // [AMAÇ: Bir fişin parça tutarını hesaplayan tekrar kullanılabilir SQL parçası]
-        private const string PartsSubquery =
-            "IFNULL((SELECT SUM(up.Quantity * up.UnitPrice) FROM UsedParts up WHERE up.TicketId = t.Id), 0)";
-
-        // [BÖLÜM: ReportRepository > GetStatusCounts]
-        // [AMAÇ: Her durum için fiş sayısını döndürür (pasta grafik); tarih verilirse ReceivedDate'e göre filtreler]
-        // [İÇERİK: Hiç fişi olmayan durumlar da 0 ile listeye eklenir (grafik tutarlılığı)]
+        // [BÖLÜM: DataAccess > ReportRepository > GetStatusCounts]
+        // [AMAÇ: Her durum için fiş sayısını döndürür; tarih verilirse ReceivedDate'e göre filtreler]
+        // [İÇERİK: Hiç fişi olmayan durumlar da 0 ile listeye eklenir (rapor tutarlılığı)]
         public List<StatusCount> GetStatusCounts(DateTime? from = null, DateTime? to = null)
         {
             try
@@ -36,8 +31,9 @@ namespace TeknikServisOtomasyonu.DataAccess
                 command.AddParam("@to", to.HasValue ? DbConnectionHelper.ToDbDate(to.Value.Date.AddDays(1)) : null);
                 using var reader = command.ExecuteReader();
 
-                // [BÖLÜM: GetStatusCounts > Okuma döngüsü]
+                // [BÖLÜM: DataAccess > ReportRepository > GetStatusCounts > Okuma döngüsü]
                 // [AMAÇ: Metin durumları enum'a çevirip sayıları sözlüğe yazar]
+                // [İÇERİK: Tanınmayan durum metni yok sayılır]
                 while (reader.Read())
                 {
                     if (Enum.TryParse<TicketStatus>(reader.GetStringOrEmpty("Status"), out var status))
@@ -52,48 +48,49 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: ReportRepository > GetMonthlyRevenue]
-        // [AMAÇ: Son N ayın (içinde bulunulan ay dahil) aylık gelirini döndürür (bar grafik)]
-        // [İÇERİK: strftime('%Y-%m') ile gruplama; geliri olmayan aylar 0 ile doldurulur, eskiden yeniye sıralı]
-        public List<MonthlyRevenue> GetMonthlyRevenue(int months)
+        // [BÖLÜM: DataAccess > ReportRepository > GetMonthlyRevenue]
+        // [AMAÇ: Verilen tarih aralığındaki her ay için tamamlanan fiş sayısı ve gelir]
+        // [İÇERİK: strftime('%Y'/'%m') ile gruplama; geliri olmayan aylar 0 ile doldurulur, eskiden yeniye sıralı]
+        public List<MonthlyRevenue> GetMonthlyRevenue(DateTime from, DateTime to)
         {
-            if (months <= 0)
-                months = 6;
             try
             {
-                var firstMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-(months - 1));
-
-                // [BÖLÜM: GetMonthlyRevenue > Boş ay listesi]
-                // [AMAÇ: Her ay için sıfır değerli satır hazırlar]
+                // [BÖLÜM: DataAccess > ReportRepository > GetMonthlyRevenue > Boş ay listesi]
+                // [AMAÇ: Aralıktaki her ay için sıfır değerli satır hazırlar]
+                // [İÇERİK: İlk ayın 1'inden son ayın 1'ine kadar ay ay ilerler]
                 var result = new List<MonthlyRevenue>();
-                for (int i = 0; i < months; i++)
+                var month = new DateTime(from.Year, from.Month, 1);
+                var lastMonth = new DateTime(to.Year, to.Month, 1);
+                while (month <= lastMonth)
                 {
-                    var m = firstMonth.AddMonths(i);
-                    result.Add(new MonthlyRevenue { Year = m.Year, Month = m.Month });
+                    result.Add(new MonthlyRevenue { Year = month.Year, Month = month.Month });
+                    month = month.AddMonths(1);
                 }
 
                 using var connection = DbConnectionHelper.CreateConnection();
                 using var command = connection.CreateCommand();
-                command.CommandText = $@"SELECT strftime('%Y', t.CompletedDate) AS Y, strftime('%m', t.CompletedDate) AS M,
-                                                COUNT(*) AS Cnt, SUM(t.LaborCost) AS Labor, SUM({PartsSubquery}) AS Parts
-                                         FROM ServiceTickets t
-                                         WHERE t.Status IN ('Completed', 'Delivered') AND t.CompletedDate >= @from
-                                         GROUP BY Y, M;";
-                command.AddParam("@from", DbConnectionHelper.ToDbDate(firstMonth));
+                command.CommandText = @"SELECT strftime('%Y', t.CompletedDate) AS Y, strftime('%m', t.CompletedDate) AS M,
+                                               COUNT(*) AS Cnt, SUM(t.LaborCost) AS Revenue
+                                        FROM ServiceTickets t
+                                        WHERE t.Status IN ('Completed', 'Delivered')
+                                          AND t.CompletedDate >= @from AND t.CompletedDate < @to
+                                        GROUP BY Y, M;";
+                command.AddParam("@from", DbConnectionHelper.ToDbDate(from.Date));
+                command.AddParam("@to", DbConnectionHelper.ToDbDate(to.Date.AddDays(1)));
                 using var reader = command.ExecuteReader();
 
-                // [BÖLÜM: GetMonthlyRevenue > Okuma döngüsü]
+                // [BÖLÜM: DataAccess > ReportRepository > GetMonthlyRevenue > Okuma döngüsü]
                 // [AMAÇ: Sorgu sonuçlarını hazırlanan ay satırlarına yerleştirir]
+                // [İÇERİK: Yıl/ay eşleşmeyen satır atlanır]
                 while (reader.Read())
                 {
                     int year = int.Parse(reader.GetStringOrEmpty("Y"));
-                    int month = int.Parse(reader.GetStringOrEmpty("M"));
-                    var row = result.FirstOrDefault(r => r.Year == year && r.Month == month);
+                    int monthNo = int.Parse(reader.GetStringOrEmpty("M"));
+                    var row = result.FirstOrDefault(r => r.Year == year && r.Month == monthNo);
                     if (row == null)
                         continue;
                     row.TicketCount = reader.GetInt("Cnt");
-                    row.LaborTotal = reader.GetMoney("Labor");
-                    row.PartsTotal = reader.GetMoney("Parts");
+                    row.Total = reader.GetMoney("Revenue");
                 }
                 return result;
             }
@@ -103,59 +100,9 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: ReportRepository > GetTechnicianPerformance]
-        // [AMAÇ: Her teknisyen için atanan/tamamlanan/açık fiş sayısı, gelir ve ortalama onarım süresi]
-        // [İÇERİK: Tarih aralığı ReceivedDate'e göre; LEFT JOIN sayesinde fişi olmayan teknisyen de 0 ile listelenir]
-        public List<TechnicianPerformance> GetTechnicianPerformance(DateTime from, DateTime to)
-        {
-            try
-            {
-                var list = new List<TechnicianPerformance>();
-                using var connection = DbConnectionHelper.CreateConnection();
-                using var command = connection.CreateCommand();
-                command.CommandText = $@"SELECT u.Id, u.FullName,
-                                                COUNT(t.Id) AS Assigned,
-                                                SUM(CASE WHEN t.Status IN ('Completed', 'Delivered') THEN 1 ELSE 0 END) AS Completed,
-                                                SUM(CASE WHEN t.Status IN ('Received', 'Diagnosing', 'WaitingForParts', 'InRepair') THEN 1 ELSE 0 END) AS OpenCnt,
-                                                SUM(CASE WHEN t.Status IN ('Completed', 'Delivered') THEN t.LaborCost + {PartsSubquery} ELSE 0 END) AS Revenue,
-                                                AVG(CASE WHEN t.CompletedDate IS NOT NULL
-                                                         THEN julianday(t.CompletedDate) - julianday(t.ReceivedDate) END) AS AvgDays
-                                         FROM Users u
-                                         LEFT JOIN ServiceTickets t ON t.TechnicianId = u.Id
-                                                                   AND t.ReceivedDate >= @from AND t.ReceivedDate < @to
-                                         WHERE u.Role = 'Technician'
-                                         GROUP BY u.Id, u.FullName
-                                         ORDER BY Revenue DESC, u.FullName;";
-                command.AddParam("@from", DbConnectionHelper.ToDbDate(from.Date));
-                command.AddParam("@to", DbConnectionHelper.ToDbDate(to.Date.AddDays(1)));
-                using var reader = command.ExecuteReader();
-
-                // [BÖLÜM: GetTechnicianPerformance > Okuma döngüsü]
-                // [AMAÇ: Her satırı TechnicianPerformance nesnesine çevirir]
-                while (reader.Read())
-                {
-                    int avgOrdinal = reader.GetOrdinal("AvgDays");
-                    list.Add(new TechnicianPerformance
-                    {
-                        TechnicianId = reader.GetInt("Id"),
-                        TechnicianName = reader.GetStringOrEmpty("FullName"),
-                        AssignedCount = reader.GetInt("Assigned"),
-                        CompletedCount = reader.GetInt("Completed"),
-                        OpenCount = reader.GetInt("OpenCnt"),
-                        Revenue = reader.GetMoney("Revenue"),
-                        AverageRepairDays = reader.IsDBNull(avgOrdinal) ? 0 : Math.Round(reader.GetDouble(avgOrdinal), 1)
-                    });
-                }
-                return list;
-            }
-            catch (Exception ex)
-            {
-                throw new DataAccessException("Technician performance could not be loaded.", ex);
-            }
-        }
-
-        // [BÖLÜM: ReportRepository > GetRevenueBetween]
+        // [BÖLÜM: DataAccess > ReportRepository > GetRevenueBetween]
         // [AMAÇ: İki tarih arasında (gün bazında dahil) tamamlanan fişlerin toplam geliri]
+        // [İÇERİK: RevenueBetween yardımcısını yeni bir bağlantıyla çağırır]
         public decimal GetRevenueBetween(DateTime from, DateTime to)
         {
             try
@@ -169,9 +116,9 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: ReportRepository > GetDashboardStats]
+        // [BÖLÜM: DataAccess > ReportRepository > GetDashboardStats]
         // [AMAÇ: Dashboard KPI kartları için tek bağlantıda özet sayıları toplar]
-        // [İÇERİK: Müşteri/cihaz sayısı, açık fiş, bu ay tamamlanan, bu ay gelir, düşük stoklu parça sayısı]
+        // [İÇERİK: Açık fiş, bu ay tamamlanan, bu ay gelir, toplam gelir, müşteri sayısı]
         public DashboardStats GetDashboardStats()
         {
             try
@@ -180,15 +127,14 @@ namespace TeknikServisOtomasyonu.DataAccess
                 using var connection = DbConnectionHelper.CreateConnection();
                 return new DashboardStats
                 {
-                    TotalCustomers = Scalar(connection, "SELECT COUNT(*) FROM Customers;"),
-                    TotalDevices = Scalar(connection, "SELECT COUNT(*) FROM Devices;"),
                     OpenTickets = Scalar(connection,
-                        "SELECT COUNT(*) FROM ServiceTickets WHERE Status IN ('Received', 'Diagnosing', 'WaitingForParts', 'InRepair');"),
+                        "SELECT COUNT(*) FROM ServiceTickets WHERE Status IN ('Received', 'InRepair');"),
                     CompletedThisMonth = Scalar(connection,
                         "SELECT COUNT(*) FROM ServiceTickets WHERE Status IN ('Completed', 'Delivered') AND CompletedDate >= @from;",
                         cmd => cmd.AddParam("@from", DbConnectionHelper.ToDbDate(monthStart))),
                     RevenueThisMonth = RevenueBetween(connection, monthStart, monthStart.AddMonths(1)),
-                    LowStockParts = Scalar(connection, "SELECT COUNT(*) FROM Parts WHERE StockQuantity <= MinStock;")
+                    TotalRevenue = RevenueBetween(connection, new DateTime(2000, 1, 1), DateTime.Today.AddYears(100)),
+                    TotalCustomers = Scalar(connection, "SELECT COUNT(*) FROM Customers;")
                 };
             }
             catch (Exception ex)
@@ -197,22 +143,24 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: ReportRepository > RevenueBetween (yardımcı)]
+        // [BÖLÜM: DataAccess > ReportRepository > RevenueBetween (yardımcı)]
         // [AMAÇ: [fromInclusive, toExclusive) aralığında tamamlanan fişlerin gelirini hesaplar]
+        // [İÇERİK: Parametreli SUM(LaborCost) sorgusu; sonuç 2 haneye yuvarlanır]
         private static decimal RevenueBetween(SqliteConnection connection, DateTime fromInclusive, DateTime toExclusive)
         {
             using var command = connection.CreateCommand();
-            command.CommandText = $@"SELECT IFNULL(SUM(t.LaborCost + {PartsSubquery}), 0)
-                                     FROM ServiceTickets t
-                                     WHERE t.Status IN ('Completed', 'Delivered')
-                                       AND t.CompletedDate >= @from AND t.CompletedDate < @to;";
+            command.CommandText = @"SELECT IFNULL(SUM(t.LaborCost), 0)
+                                    FROM ServiceTickets t
+                                    WHERE t.Status IN ('Completed', 'Delivered')
+                                      AND t.CompletedDate >= @from AND t.CompletedDate < @to;";
             command.AddParam("@from", DbConnectionHelper.ToDbDate(fromInclusive));
             command.AddParam("@to", DbConnectionHelper.ToDbDate(toExclusive));
             return Math.Round(Convert.ToDecimal(command.ExecuteScalar()), 2);
         }
 
-        // [BÖLÜM: ReportRepository > Scalar (yardımcı)]
+        // [BÖLÜM: DataAccess > ReportRepository > Scalar (yardımcı)]
         // [AMAÇ: Tek sayı döndüren COUNT sorgularını çalıştırır]
+        // [İÇERİK: İsteğe bağlı parametre ekleme temsilcisi (Action) alır]
         private static int Scalar(SqliteConnection connection, string sql, Action<SqliteCommand>? addParams = null)
         {
             using var command = connection.CreateCommand();

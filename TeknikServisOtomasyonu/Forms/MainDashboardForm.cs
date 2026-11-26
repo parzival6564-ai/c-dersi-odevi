@@ -1,7 +1,6 @@
-// [DOSYA: MainDashboardForm.cs] [KATMAN: Forms (Arayüz)]
-// [AÇIKLAMA: Giriş sonrası ana ekran - menü/yan menü ile modüller arası geçiş, gösterge paneli (KPI, grafikler, son fişler)]
+﻿// [DOSYA: MainDashboardForm.cs] [KATMAN: Forms (Arayüz)]
+// [AÇIKLAMA: Giriş sonrası ana ekran - menü/yan menü ile modüller arası geçiş, gösterge paneli (KPI kartları, son fişler)]
 
-using System.Globalization;
 using TeknikServisOtomasyonu.Business;
 using TeknikServisOtomasyonu.DataAccess;
 using TeknikServisOtomasyonu.Entities;
@@ -11,13 +10,13 @@ namespace TeknikServisOtomasyonu.Forms
 {
     // [BÖLÜM: Forms > AppModule]
     // [AMAÇ: Ana panelde açılabilen modüllerin listesi (yan menü, üst menü ve UI testi aynı değerleri kullanır)]
+    // [İÇERİK: Sıra yan menüdeki buton sırasıyla aynıdır (HighlightNavButton indeksle eşler)]
     public enum AppModule
     {
         Dashboard,
         Customers,
         Devices,
         Tickets,
-        Parts,
         Users,
         Reports
     }
@@ -31,7 +30,6 @@ namespace TeknikServisOtomasyonu.Forms
         private readonly AuthService _authService = new AuthService();
         private readonly ReportService _reportService = new ReportService();
         private readonly TicketManager _ticketManager = new TicketManager();
-        private readonly InventoryManager _inventoryManager = new InventoryManager();
         private Form? _activeModuleForm;
         private AppModule _activeModule = AppModule.Dashboard;
 
@@ -53,6 +51,7 @@ namespace TeknikServisOtomasyonu.Forms
 
         // [BÖLÜM: Forms > MainDashboardForm > ApplyTheme]
         // [AMAÇ: Yan menü, başlık, menü/durum çubuğu ve gösterge paneli kartlarını UiTheme ile stillendirir]
+        // [İÇERİK: Başlık şeridi zeminle aynı renkte (saf beyaz alan yok); son fişler paneli yuvarlak köşeli kart]
         private void ApplyTheme()
         {
             UiTheme.ApplyForm(this);
@@ -60,41 +59,35 @@ namespace TeknikServisOtomasyonu.Forms
             foreach (Button button in GetNavButtons())
                 UiTheme.StyleSidebarButton(button);
             UiTheme.StyleSidebarButton(btnNavLogout);
-            btnNavLogout.ForeColor = Color.FromArgb(252, 165, 165);
+            btnNavLogout.ForeColor = UiTheme.SidebarMuted;
 
-            pnlHeader.BackColor = UiTheme.Surface;
-            pnlHeaderLine.BackColor = UiTheme.Border;
+            pnlHeader.BackColor = UiTheme.Background;
             UiTheme.StyleHeadingLabel(lblPageTitle);
             UiTheme.StyleMutedLabel(lblPageSubtitle);
             UiTheme.StyleMutedLabel(lblUserInfo);
 
             mnuMain.BackColor = UiTheme.Surface;
-            mnuMain.Font = UiTheme.FontRegular;
+            mnuMain.ForeColor = UiTheme.TextPrimary;
             stsMain.BackColor = UiTheme.Surface;
             stsMain.ForeColor = UiTheme.TextMuted;
-            stsMain.Font = UiTheme.FontSmall;
 
             pnlContent.BackColor = UiTheme.Background;
             pnlHome.BackColor = UiTheme.Background;
-            foreach (Panel card in new[] { pnlStatusChart, pnlRevenueChart, pnlRecent })
-                card.BackColor = UiTheme.Surface;
-            foreach (Label title in new[] { lblStatusChartTitle, lblRevenueChartTitle, lblRecentTitle })
-            {
-                title.Font = UiTheme.FontBold;
-                title.ForeColor = UiTheme.TextPrimary;
-            }
+            flpKpi.BackColor = UiTheme.Background;
+            UiTheme.MakeCard(pnlRecent);
+            lblRecentTitle.ForeColor = UiTheme.TextPrimary;
             UiTheme.StyleListView(lvwRecent);
 
             tipMain.SetToolTip(btnNavLogout, "Sign out and return to the login screen");
-            tipMain.SetToolTip(lvwRecent, "Double-click a ticket to open it in the Tickets module");
+            tipMain.SetToolTip(lvwRecent, "Double-click a ticket to open it in Service Tickets");
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > GetNavButtons]
-        // [AMAÇ: Modül gezinme butonlarını sırayla döndürür (aktif vurgu ve tema için)]
+        // [AMAÇ: Modül gezinme butonlarını AppModule sırasıyla döndürür]
+        // [İÇERİK: Aktif vurgu ve tema için kullanılır]
         private Button[] GetNavButtons()
         {
-            return new[] { btnNavDashboard, btnNavCustomers, btnNavDevices, btnNavTickets,
-                           btnNavParts, btnNavUsers, btnNavReports };
+            return new[] { btnNavDashboard, btnNavCustomers, btnNavDevices, btnNavTickets, btnNavUsers, btnNavReports };
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > MainDashboardForm_Load]
@@ -157,7 +150,9 @@ namespace TeknikServisOtomasyonu.Forms
             switch (module)
             {
                 case AppModule.Dashboard:
-                    SetPageTitle("Dashboard", "Overview of the service workload");
+                    SetPageTitle($"Welcome, {Session.CurrentUser?.FullName}",
+                        "Here is a calm overview of the service work  ·  " +
+                        DateTime.Today.ToString("dd MMMM yyyy, dddd", System.Globalization.CultureInfo.InvariantCulture));
                     pnlHome.Visible = true;
                     LoadDashboard();
                     break;
@@ -170,20 +165,15 @@ namespace TeknikServisOtomasyonu.Forms
                     ShowModuleForm(new DeviceForm());
                     break;
                 case AppModule.Tickets:
-                    SetPageTitle("Service Tickets", "Open tickets, change status and add used parts");
+                    SetPageTitle("Service Tickets", "Create a ticket, set the price and move it through the 4 steps");
                     ShowModuleForm(new TicketManagementForm());
                     break;
-                case AppModule.Parts:
-                    SetPageTitle("Parts & Stock", Session.IsAdmin ? "Spare parts inventory and restocking"
-                                                                   : "Spare parts inventory (read-only)");
-                    ShowModuleForm(new PartsForm());
-                    break;
                 case AppModule.Users:
-                    SetPageTitle("User Management", "System users, roles and passwords");
+                    SetPageTitle("Users", "System users, roles and passwords");
                     ShowModuleForm(new UserManagementForm());
                     break;
                 case AppModule.Reports:
-                    SetPageTitle("Reports", "Ticket, revenue, technician and status reports");
+                    SetPageTitle("Reports", "Ticket list, revenue by month and status summary");
                     ShowModuleForm(new ReportsForm());
                     break;
             }
@@ -219,7 +209,8 @@ namespace TeknikServisOtomasyonu.Forms
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > HighlightNavButton]
-        // [AMAÇ: Yan menüde açık modülün butonunu mavi (aktif) gösterir, diğerlerini normale döndürür]
+        // [AMAÇ: Yan menüde açık modülün butonunu aktif gösterir (açık zemin + pastel mavi çizgi), diğerlerini normale döndürür]
+        // [İÇERİK: AppModule sırası ile GetNavButtons sırası aynıdır]
         private void HighlightNavButton(AppModule module)
         {
             Button[] buttons = GetNavButtons();
@@ -240,8 +231,8 @@ namespace TeknikServisOtomasyonu.Forms
         // =====================================================================
 
         // [BÖLÜM: Forms > MainDashboardForm > LoadDashboard]
-        // [AMAÇ: Gösterge panelindeki tüm bileşenleri güncel veriyle doldurur]
-        // [İÇERİK: KPI kartları, düşük stok uyarısı, durum halka grafiği, aylık gelir grafiği, son fişler listesi]
+        // [AMAÇ: Gösterge panelindeki bileşenleri güncel veriyle doldurur]
+        // [İÇERİK: KPI kartları ve son 5 fiş listesi]
         private void LoadDashboard()
         {
             try
@@ -249,9 +240,6 @@ namespace TeknikServisOtomasyonu.Forms
                 Cursor = Cursors.WaitCursor;
                 DashboardStats stats = _reportService.GetDashboardStats();
                 BuildKpiCards(stats);
-                LoadLowStockWarning();
-                FormHelper.DrawStatusPie(fpStatus, _reportService.GetStatusDistribution());
-                LoadRevenueChart();
                 LoadRecentTickets();
             }
             catch (BusinessException ex)
@@ -269,14 +257,15 @@ namespace TeknikServisOtomasyonu.Forms
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > BuildKpiCards]
-        // [AMAÇ: UiTheme.CreateKpiCard ile 5 renkli özet kartı oluşturur (eski kartlar Dispose edilir)]
+        // [AMAÇ: UiTheme.CreateKpiCard ile 5 sakin özet kartı oluşturur (eski kartlar Dispose edilir)]
+        // [İÇERİK: Open Tickets (teknisyende "My Open Tickets"), Completed This Month, Revenue This Month,
+        //          Total Revenue, Total Customers]
         private void BuildKpiCards(DashboardStats stats)
         {
             foreach (Control old in flpKpi.Controls.Cast<Control>().ToList())
                 old.Dispose();
             flpKpi.Controls.Clear();
 
-            // [AMAÇ: Teknisyen ilk kartta kendi açık fişlerini, Admin tüm açık fişleri görür]
             if (Session.IsAdmin)
             {
                 flpKpi.Controls.Add(UiTheme.CreateKpiCard("Open Tickets", stats.OpenTickets.ToString(), UiTheme.Accent));
@@ -287,95 +276,73 @@ namespace TeknikServisOtomasyonu.Forms
                 flpKpi.Controls.Add(UiTheme.CreateKpiCard("My Open Tickets", myOpen.ToString(), UiTheme.Accent));
             }
             flpKpi.Controls.Add(UiTheme.CreateKpiCard("Completed This Month", stats.CompletedThisMonth.ToString(), UiTheme.Success));
-            flpKpi.Controls.Add(UiTheme.CreateKpiCard("Revenue This Month", Formatters.FormatCurrency(stats.RevenueThisMonth),
-                Color.FromArgb(139, 92, 246)));
-            flpKpi.Controls.Add(UiTheme.CreateKpiCard("Customers", stats.TotalCustomers.ToString(), UiTheme.Sidebar));
-            flpKpi.Controls.Add(UiTheme.CreateKpiCard("Low Stock Parts", stats.LowStockParts.ToString(),
-                stats.LowStockParts > 0 ? UiTheme.Danger : UiTheme.Success));
+            flpKpi.Controls.Add(UiTheme.CreateKpiCard("Revenue This Month", Formatters.FormatCurrency(stats.RevenueThisMonth), UiTheme.Warning));
+            flpKpi.Controls.Add(UiTheme.CreateKpiCard("Total Revenue", Formatters.FormatCurrency(stats.TotalRevenue),
+                UiTheme.GetStatusColor(TicketStatus.Delivered)));
+            flpKpi.Controls.Add(UiTheme.CreateKpiCard("Total Customers", stats.TotalCustomers.ToString(),
+                UiTheme.GetStatusColor(TicketStatus.Received)));
             ResizeKpiCards();
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > ResizeKpiCards]
-        // [AMAÇ: KPI kartlarını panel genişliğine eşit bölerek tek satırda tutar (pencere büyüyünce kartlar da büyür)]
+        // [AMAÇ: KPI kartlarını panel genişliğine eşit bölerek tek satırda tutar]
+        // [İÇERİK: Kartlar arası 16px boşluk; son kartın sağ boşluğu yoktur]
         private void ResizeKpiCards()
         {
             int count = flpKpi.Controls.Count;
             if (count == 0)
                 return;
 
-            int width = (flpKpi.ClientSize.Width - count * 16) / count;
-            foreach (Control card in flpKpi.Controls)
+            const int gap = 16;
+            int width = (flpKpi.ClientSize.Width - (count - 1) * gap) / count;
+            for (int i = 0; i < count; i++)
+            {
+                Control card = flpKpi.Controls[i];
                 card.Width = Math.Max(150, width);
+                card.Height = flpKpi.ClientSize.Height - 4;
+                card.Margin = new Padding(0, 0, i == count - 1 ? 0 : gap, 0);
+            }
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > pnlHome_Resize]
-        // [AMAÇ: Gösterge paneli yeniden boyutlanınca kart genişliklerini günceller]
+        // [AMAÇ: Gösterge paneli yeniden boyutlanınca kart ve liste sütun genişliklerini günceller]
+        // [İÇERİK: ResizeKpiCards + ResizeRecentColumns]
         private void pnlHome_Resize(object? sender, EventArgs e)
         {
             ResizeKpiCards();
+            ResizeRecentColumns();
         }
 
-        // [BÖLÜM: Forms > MainDashboardForm > LoadLowStockWarning]
-        // [AMAÇ: Kritik stoktaki parça varsa amber uyarı, yoksa yeşil bilgi şeridi gösterir]
-        private void LoadLowStockWarning()
+        // [BÖLÜM: Forms > MainDashboardForm > ResizeRecentColumns]
+        // [AMAÇ: Son fişler listesinin sütunlarını liste genişliğine orantılı dağıtır (yatay kaydırma çubuğu oluşmaz)]
+        // [İÇERİK: Oranlar: No 10%, Received 13%, Customer 21%, Device 26%, Status 15%, Total 15%]
+        private void ResizeRecentColumns()
         {
-            List<Part> lowStock = _inventoryManager.GetLowStockParts();
-            lblLowStock.AutoEllipsis = true;
-            if (lowStock.Count == 0)
-            {
-                lblLowStock.Text = "✔  All spare parts are above their minimum stock level.";
-                lblLowStock.BackColor = Color.FromArgb(229, 246, 237);
-                lblLowStock.ForeColor = Color.FromArgb(20, 110, 70);
-                tipMain.SetToolTip(lblLowStock, null);
-            }
-            else
-            {
-                // [AMAÇ: Tek satırlık şeritte kısa liste (ad + kalan adet); ayrıntılı metin ipucu (ToolTip) olarak gösterilir]
-                string parts = string.Join("  ·  ", lowStock.Select(p => $"{p.Name} ({p.StockQuantity} left)"));
-                lblLowStock.Text = $"⚠  Low stock ({lowStock.Count}):  {parts}";
-                lblLowStock.BackColor = Color.FromArgb(255, 247, 230);
-                lblLowStock.ForeColor = Color.FromArgb(146, 90, 0);
-                tipMain.SetToolTip(lblLowStock, _inventoryManager.GetLowStockWarning());
-            }
-        }
-
-        // [BÖLÜM: Forms > MainDashboardForm > LoadRevenueChart]
-        // [AMAÇ: Son 6 ayın toplam gelirini çubuk grafikte gösterir (etiket: "Jun 2026", değer: ₺ tutar)]
-        private void LoadRevenueChart()
-        {
-            List<MonthlyRevenue> months = _reportService.GetMonthlyRevenue(6);
-            var labels = months.Select(m => new DateTime(m.Year, m.Month, 1)
-                .ToString("MMM yyyy", CultureInfo.InvariantCulture)).ToList();
-            var values = months.Select(m => (double)m.Total).ToList();
-            FormHelper.DrawBarChart(fpRevenue, labels, values, UiTheme.Accent,
-                v => "₺" + v.ToString("N0", Formatters.TurkishCulture));
+            int width = lvwRecent.ClientSize.Width;
+            if (width <= 0 || lvwRecent.Columns.Count != 6)
+                return;
+            double[] ratios = { 0.10, 0.13, 0.21, 0.26, 0.15, 0.15 };
+            for (int i = 0; i < ratios.Length; i++)
+                lvwRecent.Columns[i].Width = (int)(width * ratios[i]) - 1;
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > LoadRecentTickets]
-        // [AMAÇ: Son 15 fişi ListView'de durum rengiyle listeler (teknisyen yalnız kendi fişlerini görür)]
-        // [İÇERİK: UseItemStyleForSubItems=false ile yalnız Status ve Priority hücreleri renklendirilir; Tag = fiş Id]
+        // [AMAÇ: Son 5 fişi ListView'de listeler (teknisyen yalnız kendi fişlerini görür)]
+        // [İÇERİK: Durum alt öğesinin Tag'ine TicketStatus konur → UiTheme bunu yumuşak renkli hap olarak çizer; Tag = fiş Id]
         private void LoadRecentTickets()
         {
             lvwRecent.BeginUpdate();
             try
             {
                 lvwRecent.Items.Clear();
-                foreach (ServiceTicket ticket in _ticketManager.GetRecent(15))
+                foreach (ServiceTicket ticket in _ticketManager.GetRecent(5))
                 {
-                    var item = new ListViewItem(Formatters.FormatTicketNo(ticket.Id))
-                    {
-                        Tag = ticket.Id,
-                        UseItemStyleForSubItems = false
-                    };
+                    var item = new ListViewItem(Formatters.FormatTicketNo(ticket.Id)) { Tag = ticket.Id };
                     item.SubItems.Add(Formatters.FormatDate(ticket.ReceivedDate));
                     item.SubItems.Add(ticket.CustomerName);
                     item.SubItems.Add(ticket.DeviceInfo);
-                    item.SubItems.Add(string.IsNullOrWhiteSpace(ticket.TechnicianName) ? "-" : ticket.TechnicianName);
                     ListViewItem.ListViewSubItem status = item.SubItems.Add(TicketManager.GetStatusDisplayName(ticket.Status));
-                    status.ForeColor = UiTheme.GetStatusColor(ticket.Status);
-                    status.Font = UiTheme.FontBold;
-                    ListViewItem.ListViewSubItem priority = item.SubItems.Add(ticket.Priority.ToString());
-                    priority.ForeColor = UiTheme.GetPriorityColor(ticket.Priority);
+                    status.Tag = ticket.Status;
                     item.SubItems.Add(Formatters.FormatCurrency(ticket.TotalCost));
                     lvwRecent.Items.Add(item);
                 }
@@ -384,6 +351,7 @@ namespace TeknikServisOtomasyonu.Forms
             {
                 lvwRecent.EndUpdate();
             }
+            ResizeRecentColumns();
         }
 
         // [BÖLÜM: Forms > MainDashboardForm > lvwRecent_DoubleClick]
@@ -441,10 +409,6 @@ namespace TeknikServisOtomasyonu.Forms
         // [BÖLÜM: Forms > MainDashboardForm > btnNavTickets_Click]
         // [AMAÇ: Servis fişi modülünü açar]
         private void btnNavTickets_Click(object? sender, EventArgs e) => NavigateTo(AppModule.Tickets);
-
-        // [BÖLÜM: Forms > MainDashboardForm > btnNavParts_Click]
-        // [AMAÇ: Parça ve stok modülünü açar]
-        private void btnNavParts_Click(object? sender, EventArgs e) => NavigateTo(AppModule.Parts);
 
         // [BÖLÜM: Forms > MainDashboardForm > btnNavUsers_Click]
         // [AMAÇ: Kullanıcı yönetimi modülünü açar (yalnız Admin)]

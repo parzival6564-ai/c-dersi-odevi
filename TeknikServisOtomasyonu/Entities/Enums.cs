@@ -1,10 +1,11 @@
 // [DOSYA: Enums.cs] [KATMAN: Entities]
-// [AÇIKLAMA: Uygulama genelinde kullanılan sabit değer kümeleri (rol, fiş durumu, öncelik)]
+// [AÇIKLAMA: Uygulama genelinde kullanılan sabit değer kümeleri (kullanıcı rolü, fiş durumu)]
 
 namespace TeknikServisOtomasyonu.Entities
 {
     // [BÖLÜM: Entities > UserRole]
-    // [AMAÇ: Kullanıcı rolleri; veritabanında metin ('Admin' / 'Technician') olarak saklanır]
+    // [AMAÇ: Kullanıcı rolleri]
+    // [İÇERİK: Veritabanında metin ('Admin' / 'Technician') olarak saklanır]
     public enum UserRole
     {
         Admin,
@@ -12,26 +13,14 @@ namespace TeknikServisOtomasyonu.Entities
     }
 
     // [BÖLÜM: Entities > TicketStatus]
-    // [AMAÇ: Servis fişi yaşam döngüsü durumları]
-    // [İÇERİK: Received → Diagnosing → WaitingForParts → InRepair → Completed → Delivered (+ Cancelled)]
+    // [AMAÇ: Servis fişinin 4 adımlı doğrusal yaşam döngüsü]
+    // [İÇERİK: Received → InRepair → Completed → Delivered (Delivered son durumdur);
+    //          sayısal sıra (0..3) TicketManager'daki "yalnız ileri" kuralında kullanılır]
     public enum TicketStatus
     {
         Received,
-        Diagnosing,
-        WaitingForParts,
         InRepair,
         Completed,
-        Delivered,
-        Cancelled
-    }
-
-    // [BÖLÜM: Entities > TicketPriority]
-    // [AMAÇ: Servis fişinin aciliyet seviyesi]
-    public enum TicketPriority
-    {
-        Low,
-        Normal,
-        High,
-        Urgent
+        Delivered
     }
 }

@@ -1,4 +1,4 @@
-// [DOSYA: CustomerForm.cs] [KATMAN: Forms (Arayüz)]
+﻿// [DOSYA: CustomerForm.cs] [KATMAN: Forms (Arayüz)]
 // [AÇIKLAMA: Müşteri ekleme, güncelleme, silme, canlı arama ve seçili müşterinin cihazlarını listeleme ekranı]
 
 using TeknikServisOtomasyonu.Business;
@@ -30,26 +30,23 @@ namespace TeknikServisOtomasyonu.Forms
 
         // [BÖLÜM: Forms > CustomerForm > ApplyTheme]
         // [AMAÇ: Grup, buton, metin kutusu ve grid'leri UiTheme ile stillendirir; ipuçlarını tanımlar]
+        // [İÇERİK: Giriş kutuları StyleInputs ile tek seferde; cihaz alt listesi yalnız Type/Brand/Model gösterir]
         private void ApplyTheme()
         {
             UiTheme.ApplyForm(this);
             UiTheme.StyleGroupBox(grpCustomer);
-            foreach (TextBox textBox in new[] { txtFullName, txtPhone, txtEmail, txtAddress, txtSearch })
-                UiTheme.StyleTextBox(textBox);
+            UiTheme.StyleInputs(this);
             UiTheme.StyleSuccessButton(btnAdd);
             UiTheme.StylePrimaryButton(btnUpdate);
             UiTheme.StyleDangerButton(btnDelete);
             UiTheme.StyleSecondaryButton(btnClear);
-            UiTheme.StyleSecondaryButton(btnShowDevices);
             UiTheme.StyleDataGridView(dgvCustomers);
             UiTheme.StyleDataGridView(dgvCustomerDevices);
             UiTheme.StyleMutedLabel(lblCount);
             UiTheme.StyleMutedLabel(lblHint);
             UiTheme.StyleMutedLabel(lblSearch);
-            lblDevicesTitle.Font = UiTheme.FontBold;
 
             tipCustomer.SetToolTip(txtSearch, "Filters the list while you type");
-            tipCustomer.SetToolTip(btnShowDevices, "Open the device screen for the selected customer");
             tipCustomer.SetToolTip(btnClear, "Clear the fields to enter a new customer");
         }
 
@@ -339,41 +336,14 @@ namespace TeknikServisOtomasyonu.Forms
         }
 
         // [BÖLÜM: Forms > CustomerForm > UpdateButtonStates]
-        // [AMAÇ: Kayıt seçili değilken Güncelle/Sil/Cihazlar butonlarını pasif yapar]
+        // [AMAÇ: Kayıt seçili değilken Güncelle/Sil butonlarını pasif yapar]
+        // [İÇERİK: Ekle her zaman aktiftir]
         private void UpdateButtonStates()
         {
             bool hasSelection = _selectedCustomer != null;
             btnAdd.Enabled = true;
             btnUpdate.Enabled = hasSelection;
             btnDelete.Enabled = hasSelection;
-            btnShowDevices.Enabled = hasSelection;
-        }
-
-        // [BÖLÜM: Forms > CustomerForm > btnShowDevices_Click]
-        // [AMAÇ: Seçili müşteri için cihaz ekranını (DeviceForm) modal pencerede açar; kapanınca alt listeyi yeniler]
-        private void btnShowDevices_Click(object? sender, EventArgs e)
-        {
-            if (_selectedCustomer == null)
-            {
-                DialogHelper.ShowWarning("Please select a customer first.");
-                return;
-            }
-
-            try
-            {
-                using var deviceForm = new DeviceForm(_selectedCustomer.Id);
-                deviceForm.StartPosition = FormStartPosition.CenterParent;
-                deviceForm.ShowDialog(this);
-                LoadCustomerDevices(_selectedCustomer);
-            }
-            catch (BusinessException ex)
-            {
-                DialogHelper.ShowError(ex.Message);
-            }
-            catch (Exception ex)
-            {
-                FormHelper.ShowUnexpectedError("opening the devices of the customer", ex);
-            }
         }
     }
 }

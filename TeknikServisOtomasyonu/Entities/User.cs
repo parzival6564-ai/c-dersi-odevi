@@ -1,11 +1,11 @@
-// [DOSYA: User.cs] [KATMAN: Entities]
+﻿// [DOSYA: User.cs] [KATMAN: Entities]
 // [AÇIKLAMA: Sisteme giriş yapan kullanıcıyı (Admin / Technician) temsil eden varlık sınıfı]
 
 namespace TeknikServisOtomasyonu.Entities
 {
     // [BÖLÜM: Entities > User]
     // [AMAÇ: Users tablosunun nesne karşılığı]
-    // [İÇERİK: Kullanıcı adı, PBKDF2 şifre hash'i + salt, ad soyad, rol, aktiflik; düz şifre ASLA saklanmaz]
+    // [İÇERİK: Kullanıcı adı, PBKDF2 şifre hash'i + salt, ad soyad, rol; düz şifre ASLA saklanmaz]
     public class User : BaseEntity
     {
         // [BÖLÜM: User > Kapsüllenmiş alanlar]
@@ -39,8 +39,9 @@ namespace TeknikServisOtomasyonu.Entities
             }
         }
 
-        // [BÖLÜM: User > Güvenlik ve yetki özellikleri]
-        // [AMAÇ: Şifre hash'i, salt değeri, rol ve aktiflik durumu]
+        // [BÖLÜM: Entities > User > PasswordHash]
+        // [AMAÇ: PBKDF2 ile üretilmiş şifre özeti]
+        // [İÇERİK: Base64 metin; düz şifre hiçbir zaman saklanmaz]
         public string PasswordHash { get; set; } = string.Empty;
 
         // [BÖLÜM: Entities > User > Salt]
@@ -53,17 +54,13 @@ namespace TeknikServisOtomasyonu.Entities
         // [İÇERİK: Varsayılan Technician; Session.IsAdmin ve RequireAdmin bu değere bakar]
         public UserRole Role { get; set; } = UserRole.Technician;
 
-        // [BÖLÜM: Entities > User > IsActive]
-        // [AMAÇ: Hesabın aktif olup olmadığı]
-        // [İÇERİK: Pasif kullanıcı giriş yapamaz; kayıt silinmeden devre dışı bırakılabilir]
-        public bool IsActive { get; set; } = true;
-
         // [BÖLÜM: User > Hesaplanan özellikler]
         // [AMAÇ: Rol kontrolünü formlarda kolaylaştırır]
         public bool IsAdmin => Role == UserRole.Admin;
 
-        // [BÖLÜM: User > ToString]
-        // [AMAÇ: ComboBox gibi kontrollerde ad soyad + kullanıcı adı gösterimi]
+        // [BÖLÜM: Entities > User > ToString (override - polimorfizm)]
+        // [AMAÇ: object.ToString() metodunu ezerek kullanıcının okunabilir adını döndürür]
+        // [İÇERİK: "Ad Soyad (kullanıcıadı)" biçimi; liste ve loglarda kullanılır]
         public override string ToString() => $"{FullName} ({Username})";
     }
 }

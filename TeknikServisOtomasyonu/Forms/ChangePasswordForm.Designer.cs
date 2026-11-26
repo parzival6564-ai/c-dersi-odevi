@@ -1,4 +1,4 @@
-// [DOSYA: ChangePasswordForm.Designer.cs] [KATMAN: Forms (Arayüz)]
+﻿// [DOSYA: ChangePasswordForm.Designer.cs] [KATMAN: Forms (Arayüz)]
 // [AÇIKLAMA: Şifre değiştirme penceresinin Designer kodu - eski şifre, yeni şifre, tekrar ve butonlar]
 
 #nullable disable
@@ -61,7 +61,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // lblInfo
             //
-            this.lblInfo.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            this.lblInfo.ForeColor = System.Drawing.Color.FromArgb(107, 122, 138);
             this.lblInfo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblInfo.Location = new System.Drawing.Point(24, 48);
             this.lblInfo.Name = "lblInfo";

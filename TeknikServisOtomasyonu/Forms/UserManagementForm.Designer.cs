@@ -1,5 +1,5 @@
-// [DOSYA: UserManagementForm.Designer.cs] [KATMAN: Forms (Arayüz)]
-// [AÇIKLAMA: Kullanıcı yönetimi ekranının Designer kodu - kullanıcı bilgileri, rol, şifre, aktiflik ve kullanıcı listesi]
+﻿// [DOSYA: UserManagementForm.Designer.cs] [KATMAN: Forms (Arayüz)]
+// [AÇIKLAMA: Kullanıcı yönetimi ekranının Designer kodu - kullanıcı bilgileri, rol, şifre (göster/gizle) ve kullanıcı listesi]
 
 #nullable disable
 
@@ -43,7 +43,7 @@ namespace TeknikServisOtomasyonu.Forms
             this.lblPasswordHint = new System.Windows.Forms.Label();
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.lblPassword = new System.Windows.Forms.Label();
-            this.chkActive = new System.Windows.Forms.CheckBox();
+            this.chkShowPassword = new System.Windows.Forms.CheckBox();
             this.cmbRole = new System.Windows.Forms.ComboBox();
             this.lblRole = new System.Windows.Forms.Label();
             this.txtFullName = new System.Windows.Forms.TextBox();
@@ -58,8 +58,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.colUsername = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colFullName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colRole = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colActive = new System.Windows.Forms.DataGridViewCheckBoxColumn();
-            this.colCreated = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.errUser = new System.Windows.Forms.ErrorProvider(this.components);
             this.tipUser = new System.Windows.Forms.ToolTip(this.components);
             this.grpUser.SuspendLayout();
@@ -77,14 +75,15 @@ namespace TeknikServisOtomasyonu.Forms
             this.grpUser.Controls.Add(this.lblPasswordHint);
             this.grpUser.Controls.Add(this.txtPassword);
             this.grpUser.Controls.Add(this.lblPassword);
-            this.grpUser.Controls.Add(this.chkActive);
+            this.grpUser.Controls.Add(this.chkShowPassword);
             this.grpUser.Controls.Add(this.cmbRole);
             this.grpUser.Controls.Add(this.lblRole);
             this.grpUser.Controls.Add(this.txtFullName);
             this.grpUser.Controls.Add(this.lblFullName);
             this.grpUser.Controls.Add(this.txtUsername);
             this.grpUser.Controls.Add(this.lblUsername);
-            this.grpUser.Location = new System.Drawing.Point(16, 12);
+            this.grpUser.Location = new System.Drawing.Point(24, 12);
+            this.grpUser.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.grpUser.Name = "grpUser";
             this.grpUser.Size = new System.Drawing.Size(340, 392);
             this.grpUser.TabIndex = 0;
@@ -143,18 +142,17 @@ namespace TeknikServisOtomasyonu.Forms
             this.cmbRole.Size = new System.Drawing.Size(150, 25);
             this.cmbRole.TabIndex = 5;
             //
-            // chkActive
+            // chkShowPassword
             //
-            this.chkActive.AutoSize = true;
-            this.chkActive.Checked = true;
-            this.chkActive.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.chkActive.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.chkActive.Location = new System.Drawing.Point(186, 164);
-            this.chkActive.Name = "chkActive";
-            this.chkActive.Size = new System.Drawing.Size(116, 21);
-            this.chkActive.TabIndex = 6;
-            this.chkActive.Text = "Active account";
-            this.chkActive.UseVisualStyleBackColor = true;
+            this.chkShowPassword.AutoSize = true;
+            this.chkShowPassword.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.chkShowPassword.Location = new System.Drawing.Point(190, 196);
+            this.chkShowPassword.Name = "chkShowPassword";
+            this.chkShowPassword.Size = new System.Drawing.Size(112, 21);
+            this.chkShowPassword.TabIndex = 6;
+            this.chkShowPassword.Text = "Show password";
+            this.chkShowPassword.UseVisualStyleBackColor = true;
+            this.chkShowPassword.CheckedChanged += new System.EventHandler(this.chkShowPassword_CheckedChanged);
             //
             // lblPassword
             //
@@ -177,7 +175,6 @@ namespace TeknikServisOtomasyonu.Forms
             // lblPasswordHint
             //
             this.lblPasswordHint.Font = new System.Drawing.Font("Segoe UI", 8.25F);
-            this.lblPasswordHint.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblPasswordHint.Location = new System.Drawing.Point(16, 248);
             this.lblPasswordHint.Name = "lblPasswordHint";
             this.lblPasswordHint.Size = new System.Drawing.Size(305, 44);
@@ -188,7 +185,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.btnAdd.Location = new System.Drawing.Point(16, 296);
             this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(70, 36);
+            this.btnAdd.Size = new System.Drawing.Size(70, 38);
             this.btnAdd.TabIndex = 10;
             this.btnAdd.Text = "Add";
             this.btnAdd.UseVisualStyleBackColor = true;
@@ -198,7 +195,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.btnUpdate.Location = new System.Drawing.Point(91, 296);
             this.btnUpdate.Name = "btnUpdate";
-            this.btnUpdate.Size = new System.Drawing.Size(80, 36);
+            this.btnUpdate.Size = new System.Drawing.Size(80, 38);
             this.btnUpdate.TabIndex = 11;
             this.btnUpdate.Text = "Update";
             this.btnUpdate.UseVisualStyleBackColor = true;
@@ -208,7 +205,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.btnDelete.Location = new System.Drawing.Point(176, 296);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(70, 36);
+            this.btnDelete.Size = new System.Drawing.Size(70, 38);
             this.btnDelete.TabIndex = 12;
             this.btnDelete.Text = "Delete";
             this.btnDelete.UseVisualStyleBackColor = true;
@@ -218,7 +215,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.btnClear.Location = new System.Drawing.Point(251, 296);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(70, 36);
+            this.btnClear.Size = new System.Drawing.Size(70, 38);
             this.btnClear.TabIndex = 13;
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
@@ -228,7 +225,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.btnResetPassword.Location = new System.Drawing.Point(16, 340);
             this.btnResetPassword.Name = "btnResetPassword";
-            this.btnResetPassword.Size = new System.Drawing.Size(305, 36);
+            this.btnResetPassword.Size = new System.Drawing.Size(305, 38);
             this.btnResetPassword.TabIndex = 14;
             this.btnResetPassword.Text = "Reset Password";
             this.btnResetPassword.UseVisualStyleBackColor = true;
@@ -236,9 +233,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // lblAccessInfo
             //
-            this.lblAccessInfo.ForeColor = System.Drawing.Color.FromArgb(229, 72, 77);
+            this.lblAccessInfo.ForeColor = System.Drawing.Color.FromArgb(217, 140, 140);
             this.lblAccessInfo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.lblAccessInfo.Location = new System.Drawing.Point(16, 416);
+            this.lblAccessInfo.Location = new System.Drawing.Point(24, 416);
             this.lblAccessInfo.Name = "lblAccessInfo";
             this.lblAccessInfo.Size = new System.Drawing.Size(340, 44);
             this.lblAccessInfo.TabIndex = 1;
@@ -248,7 +245,7 @@ namespace TeknikServisOtomasyonu.Forms
             // [BÖLÜM: Designer > Arama alanı ve kayıt sayısı]
             //
             this.lblSearch.AutoSize = true;
-            this.lblSearch.Location = new System.Drawing.Point(372, 18);
+            this.lblSearch.Location = new System.Drawing.Point(384, 18);
             this.lblSearch.Name = "lblSearch";
             this.lblSearch.Size = new System.Drawing.Size(48, 17);
             this.lblSearch.TabIndex = 2;
@@ -256,7 +253,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // txtSearch
             //
-            this.txtSearch.Location = new System.Drawing.Point(372, 40);
+            this.txtSearch.Location = new System.Drawing.Point(384, 40);
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.PlaceholderText = "Username or full name...";
             this.txtSearch.Size = new System.Drawing.Size(300, 25);
@@ -266,7 +263,6 @@ namespace TeknikServisOtomasyonu.Forms
             // lblCount
             //
             this.lblCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblCount.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblCount.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblCount.Location = new System.Drawing.Point(784, 42);
             this.lblCount.Name = "lblCount";
@@ -281,12 +277,10 @@ namespace TeknikServisOtomasyonu.Forms
             this.dgvUsers.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colUsername,
             this.colFullName,
-            this.colRole,
-            this.colActive,
-            this.colCreated});
-            this.dgvUsers.Location = new System.Drawing.Point(372, 76);
+            this.colRole});
+            this.dgvUsers.Location = new System.Drawing.Point(384, 76);
             this.dgvUsers.Name = "dgvUsers";
-            this.dgvUsers.Size = new System.Drawing.Size(672, 593);
+            this.dgvUsers.Size = new System.Drawing.Size(660, 593);
             this.dgvUsers.TabIndex = 5;
             this.dgvUsers.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvUsers_CellFormatting);
             this.dgvUsers.SelectionChanged += new System.EventHandler(this.dgvUsers_SelectionChanged);
@@ -311,21 +305,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.colRole.HeaderText = "Role";
             this.colRole.Name = "colRole";
             //
-            // colActive
-            //
-            this.colActive.DataPropertyName = "IsActive";
-            this.colActive.FillWeight = 60F;
-            this.colActive.HeaderText = "Active";
-            this.colActive.Name = "colActive";
-            //
-            // colCreated
-            //
-            this.colCreated.DataPropertyName = "CreatedAt";
-            this.colCreated.DefaultCellStyle.Format = "dd.MM.yyyy";
-            this.colCreated.FillWeight = 80F;
-            this.colCreated.HeaderText = "Created";
-            this.colCreated.Name = "colCreated";
-            //
             // [BÖLÜM: Designer > Bileşenler (hata sağlayıcı)]
             //
             this.errUser.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
@@ -335,7 +314,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
+            this.BackColor = System.Drawing.Color.FromArgb(232, 237, 242);
             this.ClientSize = new System.Drawing.Size(1060, 685);
             this.Controls.Add(this.dgvUsers);
             this.Controls.Add(this.lblCount);
@@ -367,7 +346,7 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.TextBox txtFullName;
         private System.Windows.Forms.Label lblRole;
         private System.Windows.Forms.ComboBox cmbRole;
-        private System.Windows.Forms.CheckBox chkActive;
+        private System.Windows.Forms.CheckBox chkShowPassword;
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Label lblPasswordHint;
@@ -384,8 +363,6 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.DataGridViewTextBoxColumn colUsername;
         private System.Windows.Forms.DataGridViewTextBoxColumn colFullName;
         private System.Windows.Forms.DataGridViewTextBoxColumn colRole;
-        private System.Windows.Forms.DataGridViewCheckBoxColumn colActive;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCreated;
         private System.Windows.Forms.ErrorProvider errUser;
         private System.Windows.Forms.ToolTip tipUser;
     }

@@ -1,4 +1,4 @@
-// [DOSYA: ChangePasswordForm.cs] [KATMAN: Forms (Arayüz)]
+﻿// [DOSYA: ChangePasswordForm.cs] [KATMAN: Forms (Arayüz)]
 // [AÇIKLAMA: Oturumdaki kullanıcının kendi şifresini eski şifresini doğrulayarak değiştirdiği küçük pencere]
 
 using TeknikServisOtomasyonu.Business;
@@ -24,8 +24,7 @@ namespace TeknikServisOtomasyonu.Forms
             BackColor = UiTheme.Surface;
             UiTheme.StyleHeadingLabel(lblTitle);
             UiTheme.StyleMutedLabel(lblInfo);
-            foreach (TextBox textBox in new[] { txtOldPassword, txtNewPassword, txtConfirmPassword })
-                UiTheme.StyleTextBox(textBox);
+            UiTheme.StyleInputs(this);
             UiTheme.StylePrimaryButton(btnChange);
             UiTheme.StyleSecondaryButton(btnCancel);
         }

@@ -1,4 +1,4 @@
-// [DOSYA: UserManager.cs] [KATMAN: Business]
+﻿// [DOSYA: UserManager.cs] [KATMAN: Business]
 // [AÇIKLAMA: Kullanıcı (Admin/Teknisyen) yönetimi için iş kuralları; tüm değişiklikler yalnız Admin yetkisiyle]
 
 using TeknikServisOtomasyonu.DataAccess;
@@ -7,9 +7,9 @@ using TeknikServisOtomasyonu.Entities;
 namespace TeknikServisOtomasyonu.Business
 {
     // [BÖLÜM: Business > UserManager]
-    // [AMAÇ: Kullanıcı ekleme, güncelleme, pasife alma, silme ve şifre sıfırlama işlemlerini kurallarla yönetmek]
-    // [İÇERİK: RequireAdmin, kullanıcı adı tekilliği, şifre hash'leme, yöneticinin kendini silme/pasife alma/
-    //          yetkisini düşürme engeli, sistemde en az bir aktif Admin kalması kuralı]
+    // [AMAÇ: Kullanıcı ekleme, güncelleme, silme ve şifre sıfırlama işlemlerini kurallarla yönetmek]
+    // [İÇERİK: RequireAdmin, kullanıcı adı tekilliği, şifre hash'leme, yöneticinin kendini silme /
+    //          yetkisini düşürme engeli, sistemde en az bir Admin kalması kuralı]
     public class UserManager : ManagerBase
     {
         // [BÖLÜM: UserManager > Bağımlılıklar]
@@ -31,7 +31,7 @@ namespace TeknikServisOtomasyonu.Business
         }
 
         // [BÖLÜM: UserManager > Okuma metotları]
-        // [AMAÇ: Tüm kullanıcılar (yalnız Admin), tek kullanıcı ve aktif teknisyen listesi (fiş atama ComboBox'ı)]
+        // [AMAÇ: Tüm kullanıcılar (yalnız Admin), tek kullanıcı ve teknisyen listesi]
         public List<User> GetAll()
         {
             Session.RequireAdmin();
@@ -48,8 +48,8 @@ namespace TeknikServisOtomasyonu.Business
         }
 
         // [BÖLÜM: Business > UserManager > GetTechnicians]
-        // [AMAÇ: Fiş atamasında seçilebilecek aktif teknisyenleri listeler]
-        // [İÇERİK: Servis fişi formundaki teknisyen ComboBox'ının veri kaynağıdır]
+        // [AMAÇ: Sistemdeki teknisyenleri listeler]
+        // [İÇERİK: Self-test ve raporlama amaçlı; fiş ataması TicketManager.ChooseTechnician ile otomatik yapılır]
         public List<User> GetTechnicians()
         {
             return Execute(() => _userRepository.GetTechnicians());
@@ -93,8 +93,8 @@ namespace TeknikServisOtomasyonu.Business
         }
 
         // [BÖLÜM: UserManager > Update]
-        // [AMAÇ: Kullanıcı adı, ad soyad, rol ve aktiflik bilgisini günceller (şifre değişmez)]
-        // [İÇERİK: Yönetici kendi rolünü düşüremez / kendini pasife alamaz; son aktif Admin korunur]
+        // [AMAÇ: Kullanıcı adı, ad soyad ve rol bilgisini günceller (şifre değişmez)]
+        // [İÇERİK: Yönetici kendi Admin rolünü kaldıramaz; sistemde en az bir Admin kalmalıdır]
         public void Update(User user)
         {
             Session.RequireAdmin();
@@ -110,49 +110,22 @@ namespace TeknikServisOtomasyonu.Business
 
                 // [BÖLÜM: Update > Kendi hesabını koruma]
                 // [AMAÇ: Oturumdaki yönetici kendini kilitleyecek değişiklik yapamaz]
-                if (IsCurrentUser(user.Id))
-                {
-                    if (user.Role != UserRole.Admin)
-                        throw new BusinessException("You cannot remove your own administrator role.");
-                    if (!user.IsActive)
-                        throw new BusinessException("You cannot deactivate your own account.");
-                }
+                if (IsCurrentUser(user.Id) && user.Role != UserRole.Admin)
+                    throw new BusinessException("You cannot remove your own administrator role.");
 
                 // [BÖLÜM: Update > Son Admin kontrolü]
-                // [AMAÇ: Aktif bir Admin'in yetkisi düşürülüyor veya pasife alınıyorsa başka aktif Admin olmalı]
-                bool losesAdmin = existing.IsAdmin && existing.IsActive && (!user.IsAdmin || !user.IsActive);
-                if (losesAdmin)
-                    EnsureAnotherActiveAdminExists(user.Id);
+                // [AMAÇ: Bir Admin'in yetkisi düşürülüyorsa sistemde başka Admin olmalı]
+                if (existing.IsAdmin && !user.IsAdmin)
+                    EnsureAnotherAdminExists(user.Id);
 
                 if (!_userRepository.Update(user))
                     throw new BusinessException($"User #{user.Id} was not found.");
             });
         }
 
-        // [BÖLÜM: UserManager > SetActive]
-        // [AMAÇ: Kullanıcıyı aktif/pasif yapar; pasif kullanıcı giriş yapamaz]
-        public void SetActive(int userId, bool isActive)
-        {
-            Session.RequireAdmin();
-            Execute(() =>
-            {
-                User user = GetById(userId);
-                if (!isActive)
-                {
-                    if (IsCurrentUser(userId))
-                        throw new BusinessException("You cannot deactivate your own account.");
-                    if (user.IsAdmin && user.IsActive)
-                        EnsureAnotherActiveAdminExists(userId);
-                }
-
-                if (!_userRepository.SetActive(userId, isActive))
-                    throw new BusinessException($"User #{userId} was not found.");
-            });
-        }
-
         // [BÖLÜM: UserManager > Delete]
         // [AMAÇ: Kullanıcıyı siler; atandığı fişlerde teknisyen alanı boşalır (FK: ON DELETE SET NULL)]
-        // [İÇERİK: Kendini silme engeli ve son aktif Admin kontrolü]
+        // [İÇERİK: Kendini silme engeli ve son Admin kontrolü]
         public void Delete(int userId)
         {
             Session.RequireAdmin();
@@ -162,8 +135,8 @@ namespace TeknikServisOtomasyonu.Business
             Execute(() =>
             {
                 User user = GetById(userId);
-                if (user.IsAdmin && user.IsActive)
-                    EnsureAnotherActiveAdminExists(userId);
+                if (user.IsAdmin)
+                    EnsureAnotherAdminExists(userId);
 
                 if (!_userRepository.Delete(userId))
                     throw new BusinessException($"User #{userId} was not found.");
@@ -198,21 +171,21 @@ namespace TeknikServisOtomasyonu.Business
 
         // [BÖLÜM: Business > UserManager > IsCurrentUser (yardımcı)]
         // [AMAÇ: Verilen Id'nin oturumdaki kullanıcıya ait olup olmadığını kontrol eder]
-        // [İÇERİK: Kullanıcının kendi hesabını silmesini/pasifleştirmesini engelleyen kontroller kullanır]
+        // [İÇERİK: Kullanıcının kendi hesabını silmesini / kendi Admin rolünü kaldırmasını engelleyen kontroller kullanır]
         private static bool IsCurrentUser(int userId)
         {
             return Session.CurrentUser?.Id == userId;
         }
 
-        // [BÖLÜM: Business > UserManager > EnsureAnotherActiveAdminExists (iş kuralı)]
-        // [AMAÇ: Sistemde en az bir aktif yöneticinin kalmasını garanti eder]
-        // [İÇERİK: Hariç tutulan kullanıcı dışında aktif Admin yoksa BusinessException; silme/rol düşürme/pasifleştirmede çağrılır]
-        private void EnsureAnotherActiveAdminExists(int excludedUserId)
+        // [BÖLÜM: Business > UserManager > EnsureAnotherAdminExists (iş kuralı)]
+        // [AMAÇ: Sistemde en az bir yöneticinin kalmasını garanti eder]
+        // [İÇERİK: Hariç tutulan kullanıcı dışında Admin yoksa BusinessException; silme ve rol düşürmede çağrılır]
+        private void EnsureAnotherAdminExists(int excludedUserId)
         {
             bool anotherAdmin = _userRepository.GetAll()
-                .Any(u => u.Id != excludedUserId && u.IsAdmin && u.IsActive);
+                .Any(u => u.Id != excludedUserId && u.IsAdmin);
             if (!anotherAdmin)
-                throw new BusinessException("At least one active administrator must remain in the system.");
+                throw new BusinessException("At least one administrator must remain in the system.");
         }
     }
 }

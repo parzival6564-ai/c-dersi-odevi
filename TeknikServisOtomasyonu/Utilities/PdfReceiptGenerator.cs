@@ -1,4 +1,4 @@
-// [DOSYA: PdfReceiptGenerator.cs] [KATMAN: Utilities]
+﻿// [DOSYA: PdfReceiptGenerator.cs] [KATMAN: Utilities]
 // [AÇIKLAMA: Servis fişini ve genel tablo raporlarını QuestPDF ile A4 PDF olarak üreten yardımcı sınıf]
 
 using System.Data;
@@ -45,8 +45,8 @@ namespace TeknikServisOtomasyonu.Utilities
 
         // [BÖLÜM: PdfReceiptGenerator > GenerateReceipt]
         // [AMAÇ: Tek bir servis fişini A4 dikey PDF olarak üretir]
-        // [İÇERİK: Üst bilgi (firma, fiş no, tarihler), müşteri/cihaz iki sütun, arıza ve teşhis,
-        //          durum/öncelik, parça tablosu, toplamlar, imza alanları, sayfa numaralı alt bilgi]
+        // [İÇERİK: Üst bilgi (firma, fiş no, tarihler), müşteri/cihaz iki sütun, durum/teknisyen,
+        //          arıza açıklaması, toplam tutar, imza alanları, sayfa numaralı alt bilgi]
         public static void GenerateReceipt(ServiceTicket ticket, Customer customer, Device device, string filePath,
                                           string companyName = "TechFix Service Center")
         {
@@ -97,11 +97,6 @@ namespace TeknikServisOtomasyonu.Utilities
                         t.Span("Received: ").FontColor(TextMuted);
                         t.Span(Formatters.FormatDateTime(ticket.ReceivedDate));
                     });
-                    col.Item().AlignRight().Text(t =>
-                    {
-                        t.Span("Estimated: ").FontColor(TextMuted);
-                        t.Span(Formatters.FormatDate(ticket.EstimatedDate));
-                    });
                     if (ticket.CompletedDate.HasValue)
                     {
                         col.Item().AlignRight().Text(t =>
@@ -131,19 +126,15 @@ namespace TeknikServisOtomasyonu.Utilities
                     row.RelativeItem().Element(c => ComposeInfoCard(c, "DEVICE", BuildDeviceLines(device)));
                 });
 
-                // [BÖLÜM: ComposeReceiptContent > Durum ve öncelik]
-                // [AMAÇ: Fişin güncel durumu, önceliği ve sorumlu teknisyeni tek satırda]
+                // [BÖLÜM: Utilities > PdfReceiptGenerator > ComposeReceiptContent > Durum ve teknisyen]
+                // [AMAÇ: Fişin güncel durumu ve sorumlu teknisyeni tek satırda]
+                // [İÇERİK: Teknisyen atanmamışsa "Unassigned" yazılır]
                 col.Item().Background(PanelBack).Padding(8).Row(row =>
                 {
                     row.RelativeItem().Text(t =>
                     {
                         t.Span("Status: ").FontColor(TextMuted);
                         t.Span(SplitPascalCase(ticket.Status.ToString())).Bold();
-                    });
-                    row.RelativeItem().Text(t =>
-                    {
-                        t.Span("Priority: ").FontColor(TextMuted);
-                        t.Span(ticket.Priority.ToString()).Bold();
                     });
                     row.RelativeItem().AlignRight().Text(t =>
                     {
@@ -152,14 +143,10 @@ namespace TeknikServisOtomasyonu.Utilities
                     });
                 });
 
-                // [BÖLÜM: ComposeReceiptContent > Arıza ve teşhis]
-                // [AMAÇ: Müşterinin bildirdiği sorun ve teknisyenin teşhisi]
+                // [BÖLÜM: Utilities > PdfReceiptGenerator > ComposeReceiptContent > Arıza ve toplam]
+                // [AMAÇ: Müşterinin bildirdiği sorun ve ödenecek tutar]
+                // [İÇERİK: Toplam = servis ücreti (Price)]
                 col.Item().Element(c => ComposeTextBlock(c, "PROBLEM DESCRIPTION", ticket.ProblemDescription));
-                col.Item().Element(c => ComposeTextBlock(c, "DIAGNOSIS",
-                    string.IsNullOrWhiteSpace(ticket.Diagnosis) ? "Diagnosis pending." : ticket.Diagnosis!));
-
-                // [BÖLÜM: ComposeReceiptContent > Parça tablosu ve toplamlar]
-                col.Item().Element(c => ComposePartsTable(c, ticket.UsedParts));
                 col.Item().Element(c => ComposeTotals(c, ticket));
 
                 // [BÖLÜM: ComposeReceiptContent > İmza alanları]
@@ -187,31 +174,17 @@ namespace TeknikServisOtomasyonu.Utilities
         }
 
         // [BÖLÜM: GenerateReceipt > BuildDeviceLines]
-        // [AMAÇ: Cihaz kartı satırlarını polimorfik olarak hazırlar]
-        // [İÇERİK: Ortak alanlar + tip kontrolü (pattern matching): Laptop -> işlemci/RAM, Smartphone -> IMEI]
+        // [AMAÇ: Cihaz kartı satırlarını hazırlar]
+        // [İÇERİK: Tür (Laptop/Smartphone metni), marka/model, seri no ve garanti durumu]
         private static List<(string label, string value)> BuildDeviceLines(Device device)
         {
             var lines = new List<(string, string)>
             {
-                ("Type", device.GetDeviceType()),
+                ("Type", device.DeviceType),
                 ("Brand / Model", $"{device.Brand} {device.Model}"),
                 ("Serial No", string.IsNullOrWhiteSpace(device.SerialNumber) ? "-" : device.SerialNumber!)
             };
 
-            // [BÖLÜM: BuildDeviceLines > Türe özel alanlar]
-            // [AMAÇ: Alt sınıfa özel özellikleri ekler (polimorfizm gösterimi)]
-            switch (device)
-            {
-                case Laptop laptop:
-                    lines.Add(("Processor", string.IsNullOrWhiteSpace(laptop.Processor) ? "-" : laptop.Processor!));
-                    lines.Add(("RAM", laptop.RamGb > 0 ? $"{laptop.RamGb} GB" : "-"));
-                    break;
-                case Smartphone phone:
-                    lines.Add(("IMEI", string.IsNullOrWhiteSpace(phone.Imei) ? "-" : phone.Imei!));
-                    break;
-            }
-
-            if (!string.IsNullOrWhiteSpace(device.OsName)) lines.Add(("OS", device.OsName!));
             lines.Add(("Warranty", device.UnderWarranty ? "Under warranty" : "Out of warranty"));
             return lines;
         }
@@ -236,7 +209,7 @@ namespace TeknikServisOtomasyonu.Utilities
         }
 
         // [BÖLÜM: GenerateReceipt > ComposeTextBlock]
-        // [AMAÇ: Başlık + paragraf (arıza açıklaması, teşhis)]
+        // [AMAÇ: Başlık + paragraf (arıza açıklaması)]
         private static void ComposeTextBlock(IContainer container, string title, string text)
         {
             container.Column(col =>
@@ -246,69 +219,14 @@ namespace TeknikServisOtomasyonu.Utilities
             });
         }
 
-        // [BÖLÜM: GenerateReceipt > ComposePartsTable]
-        // [AMAÇ: Kullanılan parçalar tablosunu çizer]
-        // [İÇERİK: QuestPDF Table, sütun tanımları (Part, Code, Qty, Unit Price, Line Total), satır satır parça ekleme,
-        //          parça yoksa bilgilendirme satırı]
-        private static void ComposePartsTable(IContainer container, List<UsedPart> parts)
-        {
-            container.Column(col =>
-            {
-                col.Item().PaddingBottom(4).Text("USED PARTS").FontSize(9).Bold().FontColor(AccentBlue).LetterSpacing(0.05f);
-
-                if (parts == null || parts.Count == 0)
-                {
-                    col.Item().Border(1).BorderColor(BorderLight).Padding(8)
-                       .Text("No parts were used for this service.").Italic().FontColor(TextMuted);
-                    return;
-                }
-
-                col.Item().Table(table =>
-                {
-                    // [BÖLÜM: ComposePartsTable > Sütun tanımları]
-                    table.ColumnsDefinition(columns =>
-                    {
-                        columns.RelativeColumn(4);   // Part
-                        columns.RelativeColumn(2.5f); // Code
-                        columns.ConstantColumn(40);  // Qty
-                        columns.RelativeColumn(2);   // Unit Price
-                        columns.RelativeColumn(2);   // Line Total
-                    });
-
-                    // [BÖLÜM: ComposePartsTable > Başlık satırı]
-                    table.Header(header =>
-                    {
-                        HeaderCell(header.Cell()).Text("Part");
-                        HeaderCell(header.Cell()).Text("Code");
-                        HeaderCell(header.Cell()).AlignRight().Text("Qty");
-                        HeaderCell(header.Cell()).AlignRight().Text("Unit Price");
-                        HeaderCell(header.Cell()).AlignRight().Text("Line Total");
-                    });
-
-                    // [BÖLÜM: ComposePartsTable > Parça satırları]
-                    // [AMAÇ: Zebra (alternatif renkli) satırlar]
-                    for (int i = 0; i < parts.Count; i++)
-                    {
-                        var p = parts[i];
-                        string back = i % 2 == 0 ? "#FFFFFF" : RowStripe;
-                        BodyCell(table.Cell(), back).Text(p.PartName);
-                        BodyCell(table.Cell(), back).Text(p.PartCode).FontColor(TextMuted);
-                        BodyCell(table.Cell(), back).AlignRight().Text(p.Quantity.ToString());
-                        BodyCell(table.Cell(), back).AlignRight().Text(Formatters.FormatCurrency(p.UnitPrice));
-                        BodyCell(table.Cell(), back).AlignRight().Text(Formatters.FormatCurrency(p.LineTotal));
-                    }
-                });
-            });
-        }
-
         // [BÖLÜM: GenerateReceipt > ComposeTotals]
-        // [AMAÇ: İşçilik, parça toplamı ve GENEL TOPLAM kutusu (sağa hizalı)]
+        // [AMAÇ: Servis ücreti ve GENEL TOPLAM kutusu (sağa hizalı)]
+        // [İÇERİK: Sadeleştirilmiş modelde toplam = ücret]
         private static void ComposeTotals(IContainer container, ServiceTicket ticket)
         {
             container.AlignRight().Width(240).Column(col =>
             {
-                col.Item().Element(c => TotalLine(c, "Labor", ticket.LaborCost, false));
-                col.Item().Element(c => TotalLine(c, "Parts Total", ticket.PartsTotal, false));
+                col.Item().Element(c => TotalLine(c, "Service Price", ticket.LaborCost, false));
                 col.Item().PaddingTop(4).Background(Navy).Padding(8).Row(row =>
                 {
                     row.RelativeItem().Text("GRAND TOTAL").Bold().FontColor(Colors.White);
@@ -530,7 +448,8 @@ namespace TeknikServisOtomasyonu.Utilities
         }
 
         // [BÖLÜM: PdfReceiptGenerator > SplitPascalCase]
-        // [AMAÇ: "WaitingForParts" -> "Waiting For Parts" (enum adlarını okunur hale getirir)]
+        // [AMAÇ: "InRepair" -> "In Repair" (enum adlarını okunur hale getirir)]
+        // [İÇERİK: Küçük harften sonra gelen büyük harfin önüne boşluk eklenir]
         private static string SplitPascalCase(string text)
         {
             var sb = new System.Text.StringBuilder();

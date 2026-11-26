@@ -1,5 +1,5 @@
 // [DOSYA: DeviceRepository.cs] [KATMAN: DataAccess]
-// [AÇIKLAMA: Devices tablosu (Tek Tablo Kalıtımı - TPH) için CRUD; satırı Laptop veya Smartphone nesnesine dönüştürür]
+// [AÇIKLAMA: Devices tablosu için CRUD, müşteriye göre listeleme ve arama işlemleri]
 
 using Microsoft.Data.Sqlite;
 using TeknikServisOtomasyonu.Entities;
@@ -8,19 +8,20 @@ namespace TeknikServisOtomasyonu.DataAccess
 {
     // [BÖLÜM: DataAccess > DeviceRepository]
     // [AMAÇ: Cihaz kayıtlarının veritabanı işlemleri (IRepository<Device> uygulaması)]
-    // [İÇERİK: CRUD + GetByCustomer + Search + HasTickets; DeviceType sütununa göre polimorfik nesne üretimi]
+    // [İÇERİK: CRUD + GetByCustomer + Search + HasTickets; DeviceType düz metin sütun olarak okunur/yazılır]
     public class DeviceRepository : IRepository<Device>
     {
-        // [BÖLÜM: DeviceRepository > Ortak SELECT]
+        // [BÖLÜM: DataAccess > DeviceRepository > Ortak SELECT]
         // [AMAÇ: Cihaz + müşteri adı (JOIN) sütunları]
+        // [İÇERİK: Tüm SELECT metotları bu metne WHERE/ORDER ekler]
         private const string SelectSql = @"SELECT d.Id, d.CustomerId, d.DeviceType, d.Brand, d.Model, d.SerialNumber,
-                                                  d.UnderWarranty, d.Processor, d.RamGb, d.Imei, d.OsName, d.CreatedAt,
-                                                  c.FullName AS CustomerName
+                                                  d.UnderWarranty, d.CreatedAt, c.FullName AS CustomerName
                                            FROM Devices d
                                            INNER JOIN Customers c ON c.Id = d.CustomerId";
 
-        // [BÖLÜM: DeviceRepository > GetAll]
+        // [BÖLÜM: DataAccess > DeviceRepository > GetAll]
         // [AMAÇ: Tüm cihazları müşteri adı ve markaya göre sıralı getirir]
+        // [İÇERİK: Cihaz listesi ekranının veri kaynağı]
         public List<Device> GetAll()
         {
             try
@@ -33,8 +34,9 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > GetById]
-        // [AMAÇ: Id'ye göre tek cihaz (Laptop veya Smartphone) getirir; yoksa null]
+        // [BÖLÜM: DataAccess > DeviceRepository > GetById]
+        // [AMAÇ: Id'ye göre tek cihaz getirir; yoksa null]
+        // [İÇERİK: Parametreli WHERE d.Id = @id]
         public Device? GetById(int id)
         {
             try
@@ -47,8 +49,9 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > GetByCustomer]
-        // [AMAÇ: Bir müşterinin cihazlarını getirir (fiş formunda müşteri → cihaz ComboBox zinciri)]
+        // [BÖLÜM: DataAccess > DeviceRepository > GetByCustomer]
+        // [AMAÇ: Bir müşterinin cihazlarını getirir]
+        // [İÇERİK: Fiş formundaki müşteri → cihaz ComboBox zinciri ve müşteri formundaki cihaz listesi kullanır]
         public List<Device> GetByCustomer(int customerId)
         {
             try
@@ -62,17 +65,17 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > Search]
-        // [AMAÇ: Marka, model, seri no, IMEI veya müşteri adına göre arama; boş metin = tümü]
+        // [BÖLÜM: DataAccess > DeviceRepository > Search]
+        // [AMAÇ: Tür, marka, model, seri no veya müşteri adına göre arama; boş metin = tümü]
+        // [İÇERİK: LIKE '%terim%' parametreli sorgu]
         public List<Device> Search(string term)
         {
             if (string.IsNullOrWhiteSpace(term))
                 return GetAll();
             try
             {
-                return Query(SelectSql + @" WHERE d.Brand LIKE @term OR d.Model LIKE @term
-                                               OR IFNULL(d.SerialNumber, '') LIKE @term OR IFNULL(d.Imei, '') LIKE @term
-                                               OR c.FullName LIKE @term
+                return Query(SelectSql + @" WHERE d.DeviceType LIKE @term OR d.Brand LIKE @term OR d.Model LIKE @term
+                                               OR IFNULL(d.SerialNumber, '') LIKE @term OR c.FullName LIKE @term
                                             ORDER BY c.FullName, d.Brand;",
                     cmd => cmd.AddParam("@term", $"%{term.Trim()}%"));
             }
@@ -82,8 +85,9 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > HasTickets]
-        // [AMAÇ: Cihazın servis fişi var mı? (FK RESTRICT nedeniyle silme öncesi kontrol)]
+        // [BÖLÜM: DataAccess > DeviceRepository > HasTickets]
+        // [AMAÇ: Cihazın servis fişi var mı?]
+        // [İÇERİK: FK RESTRICT nedeniyle silme öncesi kullanıcıya anlamlı mesaj vermek için kontrol]
         public bool HasTickets(int deviceId)
         {
             try
@@ -100,19 +104,17 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > Add]
-        // [AMAÇ: Yeni cihaz ekler (CREATE); DeviceType polimorfik GetDeviceType() ile yazılır]
-        // [İÇERİK: Parametreli INSERT, türe özel sütunlar (Processor/RamGb veya Imei), yeni Id döndürür]
+        // [BÖLÜM: DataAccess > DeviceRepository > Add]
+        // [AMAÇ: Yeni cihaz ekler (CREATE)]
+        // [İÇERİK: Parametreli INSERT, yeni Id döndürür]
         public int Add(Device entity)
         {
             try
             {
                 using var connection = DbConnectionHelper.CreateConnection();
                 using var command = connection.CreateCommand();
-                command.CommandText = @"INSERT INTO Devices (CustomerId, DeviceType, Brand, Model, SerialNumber, UnderWarranty,
-                                                             Processor, RamGb, Imei, OsName, CreatedAt)
-                                        VALUES (@customerId, @deviceType, @brand, @model, @serial, @warranty,
-                                                @processor, @ramGb, @imei, @osName, @createdAt);
+                command.CommandText = @"INSERT INTO Devices (CustomerId, DeviceType, Brand, Model, SerialNumber, UnderWarranty, CreatedAt)
+                                        VALUES (@customerId, @deviceType, @brand, @model, @serial, @warranty, @createdAt);
                                         SELECT last_insert_rowid();";
                 AddDeviceParams(command, entity);
                 command.AddParam("@createdAt", DbConnectionHelper.ToDbDate(entity.CreatedAt));
@@ -129,8 +131,9 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > Update]
-        // [AMAÇ: Cihaz bilgilerini günceller (UPDATE); tür değişirse diğer türün sütunları NULL'lanır]
+        // [BÖLÜM: DataAccess > DeviceRepository > Update]
+        // [AMAÇ: Cihaz bilgilerini günceller (UPDATE)]
+        // [İÇERİK: Etkilenen satır varsa true döner]
         public bool Update(Device entity)
         {
             try
@@ -138,8 +141,7 @@ namespace TeknikServisOtomasyonu.DataAccess
                 using var connection = DbConnectionHelper.CreateConnection();
                 using var command = connection.CreateCommand();
                 command.CommandText = @"UPDATE Devices SET CustomerId = @customerId, DeviceType = @deviceType, Brand = @brand,
-                                               Model = @model, SerialNumber = @serial, UnderWarranty = @warranty,
-                                               Processor = @processor, RamGb = @ramGb, Imei = @imei, OsName = @osName
+                                               Model = @model, SerialNumber = @serial, UnderWarranty = @warranty
                                         WHERE Id = @id;";
                 AddDeviceParams(command, entity);
                 command.AddParam("@id", entity.Id);
@@ -155,8 +157,9 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > Delete]
-        // [AMAÇ: Cihazı siler (DELETE); servis fişi varsa FK RESTRICT nedeniyle anlamlı hata fırlatılır]
+        // [BÖLÜM: DataAccess > DeviceRepository > Delete]
+        // [AMAÇ: Cihazı siler (DELETE)]
+        // [İÇERİK: Servis fişi varsa FK RESTRICT nedeniyle anlamlı hata fırlatılır]
         public bool Delete(int id)
         {
             try
@@ -177,42 +180,22 @@ namespace TeknikServisOtomasyonu.DataAccess
             }
         }
 
-        // [BÖLÜM: DeviceRepository > AddDeviceParams (yardımcı)]
-        // [AMAÇ: INSERT/UPDATE ortak parametreleri; pattern matching ile türe özel alanları doldurur]
+        // [BÖLÜM: DataAccess > DeviceRepository > AddDeviceParams (yardımcı)]
+        // [AMAÇ: INSERT/UPDATE ortak parametreleri]
+        // [İÇERİK: bool → 0/1, boş seri no → NULL dönüşümü]
         private static void AddDeviceParams(SqliteCommand command, Device entity)
         {
             command.AddParam("@customerId", entity.CustomerId);
-            command.AddParam("@deviceType", entity.GetDeviceType());
+            command.AddParam("@deviceType", entity.DeviceType);
             command.AddParam("@brand", entity.Brand);
             command.AddParam("@model", entity.Model);
             command.AddParam("@serial", DbConnectionHelper.ToDbText(entity.SerialNumber));
             command.AddParam("@warranty", entity.UnderWarranty ? 1 : 0);
-            command.AddParam("@osName", DbConnectionHelper.ToDbText(entity.OsName));
-
-            // [BÖLÜM: AddDeviceParams > Türe özel sütunlar]
-            // [AMAÇ: Laptop ise Processor/RamGb, Smartphone ise Imei yazılır; diğerleri NULL]
-            if (entity is Laptop laptop)
-            {
-                command.AddParam("@processor", DbConnectionHelper.ToDbText(laptop.Processor));
-                command.AddParam("@ramGb", laptop.RamGb > 0 ? laptop.RamGb : null);
-                command.AddParam("@imei", null);
-            }
-            else if (entity is Smartphone phone)
-            {
-                command.AddParam("@processor", null);
-                command.AddParam("@ramGb", null);
-                command.AddParam("@imei", DbConnectionHelper.ToDbText(phone.Imei));
-            }
-            else
-            {
-                command.AddParam("@processor", null);
-                command.AddParam("@ramGb", null);
-                command.AddParam("@imei", null);
-            }
         }
 
-        // [BÖLÜM: DeviceRepository > Query (yardımcı)]
-        // [AMAÇ: SELECT çalıştırıp her satırı Map ile uygun alt sınıfa dönüştürür]
+        // [BÖLÜM: DataAccess > DeviceRepository > Query (yardımcı)]
+        // [AMAÇ: SELECT çalıştırıp her satırı Map ile Device nesnesine dönüştürür]
+        // [İÇERİK: İsteğe bağlı parametre temsilcisi alır]
         private static List<Device> Query(string sql, Action<SqliteCommand>? addParams = null)
         {
             var list = new List<Device>();
@@ -221,43 +204,28 @@ namespace TeknikServisOtomasyonu.DataAccess
             command.CommandText = sql;
             addParams?.Invoke(command);
             using var reader = command.ExecuteReader();
-
-            // [BÖLÜM: Query > Okuma döngüsü]
-            // [AMAÇ: Her satırı polimorfik Device nesnesine çevirip listeye ekler]
             while (reader.Read())
                 list.Add(Map(reader));
             return list;
         }
 
-        // [BÖLÜM: DeviceRepository > Map (polimorfizm)]
-        // [AMAÇ: DeviceType sütununa göre Laptop veya Smartphone nesnesi üretir, ortak alanları doldurur]
+        // [BÖLÜM: DataAccess > DeviceRepository > Map]
+        // [AMAÇ: Veri satırını Device nesnesine eşler]
+        // [İÇERİK: DeviceType metin olarak aynen aktarılır]
         private static Device Map(SqliteDataReader reader)
         {
-            string type = reader.GetStringOrEmpty("DeviceType");
-            Device device = type switch
+            return new Device
             {
-                "Laptop" => new Laptop
-                {
-                    Processor = reader.GetNullableString("Processor"),
-                    RamGb = reader.GetNullableInt("RamGb") ?? 0
-                },
-                "Smartphone" => new Smartphone
-                {
-                    Imei = reader.GetNullableString("Imei")
-                },
-                _ => throw new DataAccessException($"Unknown device type: '{type}'.")
+                Id = reader.GetInt("Id"),
+                CustomerId = reader.GetInt("CustomerId"),
+                DeviceType = reader.GetStringOrEmpty("DeviceType"),
+                Brand = reader.GetStringOrEmpty("Brand"),
+                Model = reader.GetStringOrEmpty("Model"),
+                SerialNumber = reader.GetNullableString("SerialNumber"),
+                UnderWarranty = reader.GetBool("UnderWarranty"),
+                CreatedAt = reader.GetDate("CreatedAt"),
+                CustomerName = reader.GetStringOrEmpty("CustomerName")
             };
-
-            device.Id = reader.GetInt("Id");
-            device.CustomerId = reader.GetInt("CustomerId");
-            device.Brand = reader.GetStringOrEmpty("Brand");
-            device.Model = reader.GetStringOrEmpty("Model");
-            device.SerialNumber = reader.GetNullableString("SerialNumber");
-            device.UnderWarranty = reader.GetBool("UnderWarranty");
-            device.OsName = reader.GetNullableString("OsName");
-            device.CreatedAt = reader.GetDate("CreatedAt");
-            device.CustomerName = reader.GetStringOrEmpty("CustomerName");
-            return device;
         }
     }
 }

@@ -1,5 +1,5 @@
-// [DOSYA: ValidationHelper.cs] [KATMAN: Business]
-// [AÇIKLAMA: Tüm girişler için ortak doğrulama kuralları (zorunlu alan, e-posta, telefon, IMEI, uzunluk, sayı) ve entity doğrulayıcıları]
+﻿// [DOSYA: ValidationHelper.cs] [KATMAN: Business]
+// [AÇIKLAMA: Tüm girişler için ortak doğrulama kuralları (zorunlu alan, e-posta, telefon, uzunluk, sayı, cihaz türü) ve entity doğrulayıcıları]
 
 using System.Text.RegularExpressions;
 using TeknikServisOtomasyonu.Entities;
@@ -21,7 +21,6 @@ namespace TeknikServisOtomasyonu.Business
         public const int MaxAddressLength = 250;
         public const int MaxTextLength = 1000;
         public const int MaxShortTextLength = 50;
-        public const int MaxRamGb = 512;
 
         // [BÖLÜM: ValidationHelper > Regex tanımları]
         // [AMAÇ: E-posta formatı ve telefondan atılacak ayraç karakterleri (boşluk, tire, nokta, parantez)]
@@ -68,35 +67,6 @@ namespace TeknikServisOtomasyonu.Business
         // [BÖLÜM: ValidationHelper > IsValidPhone]
         // [AMAÇ: 05XXXXXXXXX, +90 5XX XXX XX XX, 0212 XXX XX XX gibi Türkiye formatlarını kabul eder]
         public static bool IsValidPhone(string? phone) => NormalizePhone(phone) != null;
-
-        // [BÖLÜM: ValidationHelper > IsValidImei]
-        // [AMAÇ: IMEI numarasının 15 rakam olduğunu ve Luhn (mod 10) kontrol hanesinin doğru olduğunu denetler]
-        // [İÇERİK: Sağdan itibaren her ikinci hane 2 ile çarpılır, 9'dan büyükse 9 çıkarılır; toplam 10'a bölünmeli]
-        public static bool IsValidImei(string? imei)
-        {
-            if (string.IsNullOrWhiteSpace(imei))
-                return false;
-
-            string digits = imei.Trim();
-            if (digits.Length != 15 || !digits.All(char.IsDigit))
-                return false;
-
-            // [BÖLÜM: IsValidImei > Luhn döngüsü]
-            // [AMAÇ: Her haneyi sağdan sola dolaşıp Luhn toplamını hesaplar]
-            int sum = 0;
-            for (int i = 0; i < digits.Length; i++)
-            {
-                int digit = digits[digits.Length - 1 - i] - '0';
-                if (i % 2 == 1)
-                {
-                    digit *= 2;
-                    if (digit > 9)
-                        digit -= 9;
-                }
-                sum += digit;
-            }
-            return sum % 10 == 0;
-        }
 
         // [BÖLÜM: ValidationHelper > IsStrongEnoughPassword]
         // [AMAÇ: Şifrenin en az MinPasswordLength (6) karakter ve boşluksuz olmasını kontrol eder]
@@ -156,35 +126,12 @@ namespace TeknikServisOtomasyonu.Business
                 : $"{fieldName} must be a valid Turkish phone number (e.g. 0532 123 45 67).";
         }
 
-        // [BÖLÜM: ValidationHelper > NonNegative / Positive]
-        // [AMAÇ: Para ve adet alanlarının negatif / sıfır olmamasını kontrol eder]
+        // [BÖLÜM: Business > ValidationHelper > NonNegative]
+        // [AMAÇ: Para alanının (ücret) negatif olmamasını kontrol eder]
+        // [İÇERİK: Geçerliyse null, değilse '<alan> cannot be negative.' mesajı döner]
         public static string? NonNegative(decimal value, string fieldName)
         {
             return value < 0 ? $"{fieldName} cannot be negative." : null;
-        }
-
-        // [BÖLÜM: Business > ValidationHelper > NonNegative (int)]
-        // [AMAÇ: Tam sayı alanın (örn. stok adedi) negatif olmadığını doğrular]
-        // [İÇERİK: Geçerliyse null, değilse '<alan> cannot be negative.' mesajı döner (decimal sürümünün aşırı yüklemesi)]
-        public static string? NonNegative(int value, string fieldName)
-        {
-            return value < 0 ? $"{fieldName} cannot be negative." : null;
-        }
-
-        // [BÖLÜM: Business > ValidationHelper > Positive (decimal)]
-        // [AMAÇ: Para alanı için negatif değer kontrolü yapar]
-        // [İÇERİK: value < 0 ise hata mesajı, aksi halde null döner (sıfır kabul edilir)]
-        public static string? Positive(decimal value, string fieldName)
-        {
-            return value <= 0 ? $"{fieldName} must be greater than zero." : null;
-        }
-
-        // [BÖLÜM: Business > ValidationHelper > Positive (int)]
-        // [AMAÇ: Adet gibi tam sayı alanın sıfırdan büyük olmasını doğrular]
-        // [İÇERİK: value <= 0 ise '<alan> must be greater than zero.' mesajı, aksi halde null]
-        public static string? Positive(int value, string fieldName)
-        {
-            return value <= 0 ? $"{fieldName} must be greater than zero." : null;
         }
 
         // [BÖLÜM: ValidationHelper > Password (kural)]
@@ -220,47 +167,27 @@ namespace TeknikServisOtomasyonu.Business
                 .Add(MaxLength(customer.Address, MaxAddressLength, "Address"));
         }
 
-        // [BÖLÜM: ValidationHelper > ValidateDevice]
-        // [AMAÇ: Cihazın ortak alanlarını ve türe özgü alanlarını (Laptop RAM, Smartphone IMEI) kontrol eder]
-        // [İÇERİK: Polimorfik tür kontrolü (pattern matching) ile alt sınıf alanlarına erişilir]
+        // [BÖLÜM: Business > ValidationHelper > IsValidDeviceType]
+        // [AMAÇ: Cihaz türünün yalnız 'Laptop' veya 'Smartphone' olmasını kontrol eder]
+        // [İÇERİK: Device sınıfındaki sabitlerle karşılaştırılır; veritabanındaki CHECK kısıtıyla aynı kural]
+        public static bool IsValidDeviceType(string? deviceType)
+        {
+            return deviceType == Device.TypeLaptop || deviceType == Device.TypeSmartphone;
+        }
+
+        // [BÖLÜM: Business > ValidationHelper > ValidateDevice]
+        // [AMAÇ: Cihazın müşteri, tür, marka, model ve seri no kurallarını kontrol eder]
+        // [İÇERİK: Tüm hatalar tek ValidationResult içinde toplanır]
         public static ValidationResult ValidateDevice(Device device)
         {
-            var result = new ValidationResult()
+            return new ValidationResult()
                 .AddIf(device.CustomerId <= 0, "Please select a customer.")
+                .AddIf(!IsValidDeviceType(device.DeviceType), "Device type must be Laptop or Smartphone.")
                 .Add(Required(device.Brand, "Brand"))
                 .Add(MaxLength(device.Brand, MaxShortTextLength, "Brand"))
                 .Add(Required(device.Model, "Model"))
                 .Add(MaxLength(device.Model, MaxShortTextLength, "Model"))
-                .Add(MaxLength(device.SerialNumber, MaxShortTextLength, "Serial number"))
-                .Add(MaxLength(device.OsName, MaxShortTextLength, "Operating system"));
-
-            // [BÖLÜM: ValidateDevice > Türe özgü kurallar]
-            // [AMAÇ: Laptop için RAM aralığı, Smartphone için (girildiyse) IMEI Luhn kontrolü]
-            if (device is Laptop laptop)
-            {
-                result.AddIf(laptop.RamGb > MaxRamGb, $"RAM cannot be more than {MaxRamGb} GB.")
-                      .Add(MaxLength(laptop.Processor, MaxShortTextLength, "Processor"));
-            }
-            else if (device is Smartphone phone)
-            {
-                result.AddIf(!string.IsNullOrWhiteSpace(phone.Imei) && !IsValidImei(phone.Imei),
-                    "IMEI must be 15 digits with a valid check digit.");
-            }
-            return result;
-        }
-
-        // [BÖLÜM: ValidationHelper > ValidatePart]
-        // [AMAÇ: Yedek parçanın kod, ad, stok, minimum stok ve fiyat kurallarını kontrol eder]
-        public static ValidationResult ValidatePart(Part part)
-        {
-            return new ValidationResult()
-                .Add(Required(part.PartCode, "Part code"))
-                .Add(MaxLength(part.PartCode, MaxShortTextLength, "Part code"))
-                .Add(Required(part.Name, "Part name"))
-                .Add(MaxLength(part.Name, MaxNameLength, "Part name"))
-                .Add(NonNegative(part.StockQuantity, "Stock quantity"))
-                .Add(NonNegative(part.MinStock, "Minimum stock"))
-                .Add(Positive(part.UnitPrice, "Unit price"));
+                .Add(MaxLength(device.SerialNumber, MaxShortTextLength, "Serial number"));
         }
 
         // [BÖLÜM: ValidationHelper > ValidateUser]
@@ -277,9 +204,9 @@ namespace TeknikServisOtomasyonu.Business
                 .Add(MaxLength(user.FullName, MaxNameLength, "Full name"));
         }
 
-        // [BÖLÜM: ValidationHelper > ValidateTicket]
-        // [AMAÇ: Servis fişinin cihaz, arıza açıklaması, işçilik ücreti ve tarih kurallarını kontrol eder]
-        // [İÇERİK: Arıza açıklaması en az 5 karakter; tahmini teslim tarihi kabul tarihinden önce olamaz]
+        // [BÖLÜM: Business > ValidationHelper > ValidateTicket]
+        // [AMAÇ: Servis fişinin cihaz, arıza açıklaması ve ücret kurallarını kontrol eder]
+        // [İÇERİK: Arıza açıklaması en az 5 karakter; ücret negatif olamaz]
         public static ValidationResult ValidateTicket(ServiceTicket ticket)
         {
             return new ValidationResult()
@@ -287,10 +214,7 @@ namespace TeknikServisOtomasyonu.Business
                 .Add(Required(ticket.ProblemDescription, "Problem description"))
                 .Add(MinLength(ticket.ProblemDescription, MinProblemDescriptionLength, "Problem description"))
                 .Add(MaxLength(ticket.ProblemDescription, MaxTextLength, "Problem description"))
-                .Add(MaxLength(ticket.Diagnosis, MaxTextLength, "Diagnosis"))
-                .Add(NonNegative(ticket.LaborCost, "Labor cost"))
-                .AddIf(ticket.EstimatedDate.HasValue && ticket.EstimatedDate.Value.Date < ticket.ReceivedDate.Date,
-                    "Estimated date cannot be earlier than the received date.");
+                .Add(NonNegative(ticket.LaborCost, "Price"));
         }
     }
 }

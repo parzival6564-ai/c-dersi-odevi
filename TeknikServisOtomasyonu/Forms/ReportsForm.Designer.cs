@@ -1,5 +1,5 @@
 // [DOSYA: ReportsForm.Designer.cs] [KATMAN: Forms (Arayüz)]
-// [AÇIKLAMA: Raporlar ekranının Designer kodu - tarih aralığı, rapor tipi seçimi, özet kartları, rapor tablosu ve grafik]
+// [AÇIKLAMA: Raporlar ekranının Designer kodu - tarih aralığı, 3 rapor tipi, Generate/Export butonları, rapor tablosu ve özet metni]
 
 #nullable disable
 
@@ -10,12 +10,14 @@ namespace TeknikServisOtomasyonu.Forms
     // [İÇERİK: Kontrol alanları, Dispose ve InitializeComponent; olay/iş mantığı ReportsForm.cs dosyasındadır]
     partial class ReportsForm
     {
-        // [BÖLÜM: Designer > Bileşen kabı]
+        // [BÖLÜM: Forms > ReportsForm (Designer) > Bileşen kabı]
         // [AMAÇ: ToolTip bileşeninin yaşam döngüsünü yönetir]
+        // [İÇERİK: Dispose sırasında serbest bırakılır]
         private System.ComponentModel.IContainer components = null;
 
-        // [BÖLÜM: Designer > Dispose]
+        // [BÖLÜM: Forms > ReportsForm (Designer) > Dispose]
         // [AMAÇ: Form kapanırken bileşenleri serbest bırakır]
+        // [İÇERİK: components kabı ve taban sınıf Dispose]
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -27,93 +29,70 @@ namespace TeknikServisOtomasyonu.Forms
 
         #region Windows Form Designer generated code
 
-        // [BÖLÜM: Designer > InitializeComponent]
-        // [AMAÇ: Formdaki tüm kontrolleri oluşturur, konum/boyut/stil ve olay bağlantılarını ayarlar]
-        // [İÇERİK: Kurucuda (constructor) ilk iş çağrılır; Designer yeniden ürettiğinde bu bölgenin içi değişebilir]
+        // [BÖLÜM: Forms > ReportsForm (Designer) > InitializeComponent]
+        // [AMAÇ: Formdaki tüm kontrolleri oluşturur, konum/boyut/font ve olay bağlantılarını ayarlar]
+        // [İÇERİK: Üstte seçenek şeridi (tarih aralığı + rapor tipi + butonlar), altta rapor kartı (başlık, tablo, özet)]
         private void InitializeComponent()
         {
-            // [BÖLÜM: Designer > Kontrol nesnelerinin oluşturulması ve SuspendLayout]
             this.components = new System.ComponentModel.Container();
-            this.pnlOptions = new System.Windows.Forms.Panel();
-            this.btnExportExcel = new System.Windows.Forms.Button();
-            this.btnExportPdf = new System.Windows.Forms.Button();
-            this.btnGenerate = new System.Windows.Forms.Button();
-            this.grpReportType = new System.Windows.Forms.GroupBox();
-            this.rdoStatus = new System.Windows.Forms.RadioButton();
-            this.rdoTechnician = new System.Windows.Forms.RadioButton();
-            this.rdoRevenue = new System.Windows.Forms.RadioButton();
-            this.rdoTicketList = new System.Windows.Forms.RadioButton();
             this.grpRange = new System.Windows.Forms.GroupBox();
-            this.dtpTo = new System.Windows.Forms.DateTimePicker();
-            this.lblTo = new System.Windows.Forms.Label();
-            this.dtpFrom = new System.Windows.Forms.DateTimePicker();
             this.lblFrom = new System.Windows.Forms.Label();
-            this.pnlSummary = new System.Windows.Forms.Panel();
-            this.flpSummary = new System.Windows.Forms.FlowLayoutPanel();
-            this.lblReportTitle = new System.Windows.Forms.Label();
-            this.splReport = new System.Windows.Forms.SplitContainer();
+            this.dtpFrom = new System.Windows.Forms.DateTimePicker();
+            this.lblTo = new System.Windows.Forms.Label();
+            this.dtpTo = new System.Windows.Forms.DateTimePicker();
+            this.grpReportType = new System.Windows.Forms.GroupBox();
+            this.rdoTicketList = new System.Windows.Forms.RadioButton();
+            this.rdoRevenue = new System.Windows.Forms.RadioButton();
+            this.rdoStatus = new System.Windows.Forms.RadioButton();
+            this.btnGenerate = new System.Windows.Forms.Button();
+            this.btnExportPdf = new System.Windows.Forms.Button();
+            this.btnExportExcel = new System.Windows.Forms.Button();
+            this.pnlReport = new System.Windows.Forms.Panel();
             this.dgvReport = new System.Windows.Forms.DataGridView();
-            this.fpReport = new ScottPlot.WinForms.FormsPlot();
+            this.lblSummary = new System.Windows.Forms.Label();
+            this.lblReportTitle = new System.Windows.Forms.Label();
             this.tipReport = new System.Windows.Forms.ToolTip(this.components);
-            this.pnlOptions.SuspendLayout();
-            this.grpReportType.SuspendLayout();
             this.grpRange.SuspendLayout();
-            this.pnlSummary.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.splReport)).BeginInit();
-            this.splReport.Panel1.SuspendLayout();
-            this.splReport.Panel2.SuspendLayout();
-            this.splReport.SuspendLayout();
+            this.grpReportType.SuspendLayout();
+            this.pnlReport.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvReport)).BeginInit();
             this.SuspendLayout();
             //
-            // [BÖLÜM: Designer > Seçenek paneli (tarih aralığı, rapor tipi, işlem butonları)]
+            // [BÖLÜM: Designer > Tarih aralığı (GroupBox + DateTimePicker)]
             //
-            this.pnlOptions.Controls.Add(this.btnExportExcel);
-            this.pnlOptions.Controls.Add(this.btnExportPdf);
-            this.pnlOptions.Controls.Add(this.btnGenerate);
-            this.pnlOptions.Controls.Add(this.grpReportType);
-            this.pnlOptions.Controls.Add(this.grpRange);
-            this.pnlOptions.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlOptions.Location = new System.Drawing.Point(16, 12);
-            this.pnlOptions.Name = "pnlOptions";
-            this.pnlOptions.Size = new System.Drawing.Size(1028, 112);
-            this.pnlOptions.TabIndex = 0;
-            //
-            // grpRange
-            //
-            this.grpRange.Controls.Add(this.dtpTo);
-            this.grpRange.Controls.Add(this.lblTo);
-            this.grpRange.Controls.Add(this.dtpFrom);
             this.grpRange.Controls.Add(this.lblFrom);
-            this.grpRange.Location = new System.Drawing.Point(0, 0);
+            this.grpRange.Controls.Add(this.dtpFrom);
+            this.grpRange.Controls.Add(this.lblTo);
+            this.grpRange.Controls.Add(this.dtpTo);
+            this.grpRange.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.grpRange.Location = new System.Drawing.Point(24, 12);
             this.grpRange.Name = "grpRange";
-            this.grpRange.Size = new System.Drawing.Size(300, 104);
+            this.grpRange.Size = new System.Drawing.Size(290, 84);
             this.grpRange.TabIndex = 0;
             this.grpRange.TabStop = false;
-            this.grpRange.Text = "Date Range";
+            this.grpRange.Text = "Date range";
             //
             // lblFrom
             //
             this.lblFrom.AutoSize = true;
-            this.lblFrom.Location = new System.Drawing.Point(16, 32);
+            this.lblFrom.Location = new System.Drawing.Point(14, 26);
             this.lblFrom.Name = "lblFrom";
-            this.lblFrom.Size = new System.Drawing.Size(39, 17);
+            this.lblFrom.Size = new System.Drawing.Size(38, 17);
             this.lblFrom.TabIndex = 0;
             this.lblFrom.Text = "From";
             //
             // dtpFrom
             //
-            this.dtpFrom.CustomFormat = "dd.MM.yyyy";
-            this.dtpFrom.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpFrom.Location = new System.Drawing.Point(64, 28);
+            this.dtpFrom.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpFrom.Location = new System.Drawing.Point(14, 46);
             this.dtpFrom.Name = "dtpFrom";
-            this.dtpFrom.Size = new System.Drawing.Size(216, 25);
+            this.dtpFrom.Size = new System.Drawing.Size(124, 25);
             this.dtpFrom.TabIndex = 1;
             //
             // lblTo
             //
             this.lblTo.AutoSize = true;
-            this.lblTo.Location = new System.Drawing.Point(16, 68);
+            this.lblTo.Location = new System.Drawing.Point(150, 26);
             this.lblTo.Name = "lblTo";
             this.lblTo.Size = new System.Drawing.Size(22, 17);
             this.lblTo.TabIndex = 2;
@@ -121,34 +100,33 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // dtpTo
             //
-            this.dtpTo.CustomFormat = "dd.MM.yyyy";
-            this.dtpTo.Format = System.Windows.Forms.DateTimePickerFormat.Custom;
-            this.dtpTo.Location = new System.Drawing.Point(64, 64);
+            this.dtpTo.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpTo.Location = new System.Drawing.Point(150, 46);
             this.dtpTo.Name = "dtpTo";
-            this.dtpTo.Size = new System.Drawing.Size(216, 25);
+            this.dtpTo.Size = new System.Drawing.Size(124, 25);
             this.dtpTo.TabIndex = 3;
             //
-            // [BÖLÜM: Designer > Rapor tipi seçimi (RadioButton grubu)]
+            // [BÖLÜM: Designer > Rapor tipi (GroupBox + 3 RadioButton)]
             //
-            this.grpReportType.Controls.Add(this.rdoStatus);
-            this.grpReportType.Controls.Add(this.rdoTechnician);
-            this.grpReportType.Controls.Add(this.rdoRevenue);
             this.grpReportType.Controls.Add(this.rdoTicketList);
-            this.grpReportType.Location = new System.Drawing.Point(312, 0);
+            this.grpReportType.Controls.Add(this.rdoRevenue);
+            this.grpReportType.Controls.Add(this.rdoStatus);
+            this.grpReportType.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.grpReportType.Location = new System.Drawing.Point(328, 12);
             this.grpReportType.Name = "grpReportType";
-            this.grpReportType.Size = new System.Drawing.Size(430, 104);
+            this.grpReportType.Size = new System.Drawing.Size(400, 84);
             this.grpReportType.TabIndex = 1;
             this.grpReportType.TabStop = false;
-            this.grpReportType.Text = "Report Type";
+            this.grpReportType.Text = "Report type";
             //
             // rdoTicketList
             //
             this.rdoTicketList.AutoSize = true;
             this.rdoTicketList.Checked = true;
             this.rdoTicketList.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.rdoTicketList.Location = new System.Drawing.Point(18, 30);
+            this.rdoTicketList.Location = new System.Drawing.Point(14, 40);
             this.rdoTicketList.Name = "rdoTicketList";
-            this.rdoTicketList.Size = new System.Drawing.Size(84, 21);
+            this.rdoTicketList.Size = new System.Drawing.Size(83, 21);
             this.rdoTicketList.TabIndex = 0;
             this.rdoTicketList.TabStop = true;
             this.rdoTicketList.Text = "Ticket List";
@@ -159,55 +137,43 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.rdoRevenue.AutoSize = true;
             this.rdoRevenue.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.rdoRevenue.Location = new System.Drawing.Point(18, 64);
+            this.rdoRevenue.Location = new System.Drawing.Point(122, 40);
             this.rdoRevenue.Name = "rdoRevenue";
-            this.rdoRevenue.Size = new System.Drawing.Size(132, 21);
+            this.rdoRevenue.Size = new System.Drawing.Size(128, 21);
             this.rdoRevenue.TabIndex = 1;
             this.rdoRevenue.Text = "Revenue by Month";
             this.rdoRevenue.UseVisualStyleBackColor = true;
             this.rdoRevenue.CheckedChanged += new System.EventHandler(this.rdoReportType_CheckedChanged);
             //
-            // rdoTechnician
-            //
-            this.rdoTechnician.AutoSize = true;
-            this.rdoTechnician.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.rdoTechnician.Location = new System.Drawing.Point(210, 30);
-            this.rdoTechnician.Name = "rdoTechnician";
-            this.rdoTechnician.Size = new System.Drawing.Size(170, 21);
-            this.rdoTechnician.TabIndex = 2;
-            this.rdoTechnician.Text = "Technician Performance";
-            this.rdoTechnician.UseVisualStyleBackColor = true;
-            this.rdoTechnician.CheckedChanged += new System.EventHandler(this.rdoReportType_CheckedChanged);
-            //
             // rdoStatus
             //
             this.rdoStatus.AutoSize = true;
             this.rdoStatus.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.rdoStatus.Location = new System.Drawing.Point(210, 64);
+            this.rdoStatus.Location = new System.Drawing.Point(262, 40);
             this.rdoStatus.Name = "rdoStatus";
-            this.rdoStatus.Size = new System.Drawing.Size(117, 21);
-            this.rdoStatus.TabIndex = 3;
+            this.rdoStatus.Size = new System.Drawing.Size(110, 21);
+            this.rdoStatus.TabIndex = 2;
             this.rdoStatus.Text = "Status Summary";
             this.rdoStatus.UseVisualStyleBackColor = true;
             this.rdoStatus.CheckedChanged += new System.EventHandler(this.rdoReportType_CheckedChanged);
             //
-            // btnGenerate
+            // [BÖLÜM: Designer > İşlem butonları (Generate / PDF / Excel)]
             //
-            this.btnGenerate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnGenerate.Location = new System.Drawing.Point(756, 8);
+            this.btnGenerate.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            this.btnGenerate.Location = new System.Drawing.Point(744, 40);
             this.btnGenerate.Name = "btnGenerate";
-            this.btnGenerate.Size = new System.Drawing.Size(272, 42);
+            this.btnGenerate.Size = new System.Drawing.Size(92, 38);
             this.btnGenerate.TabIndex = 2;
-            this.btnGenerate.Text = "Generate Report";
+            this.btnGenerate.Text = "Generate";
             this.btnGenerate.UseVisualStyleBackColor = true;
             this.btnGenerate.Click += new System.EventHandler(this.btnGenerate_Click);
             //
             // btnExportPdf
             //
-            this.btnExportPdf.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnExportPdf.Location = new System.Drawing.Point(756, 58);
+            this.btnExportPdf.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            this.btnExportPdf.Location = new System.Drawing.Point(844, 40);
             this.btnExportPdf.Name = "btnExportPdf";
-            this.btnExportPdf.Size = new System.Drawing.Size(132, 40);
+            this.btnExportPdf.Size = new System.Drawing.Size(92, 38);
             this.btnExportPdf.TabIndex = 3;
             this.btnExportPdf.Text = "Export PDF";
             this.btnExportPdf.UseVisualStyleBackColor = true;
@@ -215,118 +181,95 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnExportExcel
             //
-            this.btnExportExcel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnExportExcel.Location = new System.Drawing.Point(896, 58);
+            this.btnExportExcel.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            this.btnExportExcel.Location = new System.Drawing.Point(944, 40);
             this.btnExportExcel.Name = "btnExportExcel";
-            this.btnExportExcel.Size = new System.Drawing.Size(132, 40);
+            this.btnExportExcel.Size = new System.Drawing.Size(92, 38);
             this.btnExportExcel.TabIndex = 4;
             this.btnExportExcel.Text = "Export Excel";
             this.btnExportExcel.UseVisualStyleBackColor = true;
             this.btnExportExcel.Click += new System.EventHandler(this.btnExportExcel_Click);
             //
-            // [BÖLÜM: Designer > Özet alanı (rapor başlığı ve özet kartları)]
+            // [BÖLÜM: Designer > Rapor kartı (başlık + tablo + özet)]
             //
-            this.pnlSummary.Controls.Add(this.flpSummary);
-            this.pnlSummary.Controls.Add(this.lblReportTitle);
-            this.pnlSummary.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlSummary.Location = new System.Drawing.Point(16, 124);
-            this.pnlSummary.Name = "pnlSummary";
-            this.pnlSummary.Size = new System.Drawing.Size(1028, 140);
-            this.pnlSummary.TabIndex = 1;
+            this.pnlReport.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlReport.Controls.Add(this.dgvReport);
+            this.pnlReport.Controls.Add(this.lblSummary);
+            this.pnlReport.Controls.Add(this.lblReportTitle);
+            this.pnlReport.Location = new System.Drawing.Point(24, 112);
+            this.pnlReport.Name = "pnlReport";
+            this.pnlReport.Padding = new System.Windows.Forms.Padding(18, 12, 18, 12);
+            this.pnlReport.Size = new System.Drawing.Size(1012, 540);
+            this.pnlReport.TabIndex = 5;
             //
             // lblReportTitle
             //
             this.lblReportTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblReportTitle.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            this.lblReportTitle.Location = new System.Drawing.Point(0, 0);
+            this.lblReportTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
+            this.lblReportTitle.Location = new System.Drawing.Point(18, 12);
             this.lblReportTitle.Name = "lblReportTitle";
-            this.lblReportTitle.Size = new System.Drawing.Size(1028, 34);
+            this.lblReportTitle.Size = new System.Drawing.Size(976, 36);
             this.lblReportTitle.TabIndex = 0;
             this.lblReportTitle.Text = "Report";
             this.lblReportTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
-            // flpSummary
+            // lblSummary
             //
-            this.flpSummary.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.flpSummary.Location = new System.Drawing.Point(0, 34);
-            this.flpSummary.Margin = new System.Windows.Forms.Padding(0);
-            this.flpSummary.Name = "flpSummary";
-            this.flpSummary.Size = new System.Drawing.Size(1028, 106);
-            this.flpSummary.TabIndex = 1;
-            this.flpSummary.WrapContents = false;
-            //
-            // [BÖLÜM: Designer > Rapor tablosu ve grafik (SplitContainer)]
-            //
-            this.splReport.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.splReport.Location = new System.Drawing.Point(16, 264);
-            this.splReport.Name = "splReport";
-            //
-            // splReport.Panel1
-            //
-            this.splReport.Panel1.Controls.Add(this.dgvReport);
-            //
-            // splReport.Panel2
-            //
-            this.splReport.Panel2.BackColor = System.Drawing.Color.White;
-            this.splReport.Panel2.Controls.Add(this.fpReport);
-            this.splReport.Panel2.Padding = new System.Windows.Forms.Padding(8);
-            this.splReport.Size = new System.Drawing.Size(1028, 409);
-            this.splReport.SplitterDistance = 610;
-            this.splReport.SplitterWidth = 8;
-            this.splReport.TabIndex = 2;
+            this.lblSummary.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblSummary.Font = new System.Drawing.Font("Segoe UI Semibold", 10F);
+            this.lblSummary.Location = new System.Drawing.Point(18, 492);
+            this.lblSummary.Name = "lblSummary";
+            this.lblSummary.Size = new System.Drawing.Size(976, 36);
+            this.lblSummary.TabIndex = 2;
+            this.lblSummary.Text = "Summary";
+            this.lblSummary.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // dgvReport
             //
+            this.dgvReport.AllowUserToAddRows = false;
+            this.dgvReport.AllowUserToDeleteRows = false;
             this.dgvReport.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvReport.Location = new System.Drawing.Point(0, 0);
+            this.dgvReport.Location = new System.Drawing.Point(18, 48);
             this.dgvReport.Name = "dgvReport";
-            this.dgvReport.Size = new System.Drawing.Size(610, 419);
-            this.dgvReport.TabIndex = 0;
+            this.dgvReport.ReadOnly = true;
+            this.dgvReport.RowHeadersVisible = false;
+            this.dgvReport.Size = new System.Drawing.Size(976, 444);
+            this.dgvReport.TabIndex = 1;
             this.dgvReport.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvReport_CellFormatting);
             this.dgvReport.DataBindingComplete += new System.Windows.Forms.DataGridViewBindingCompleteEventHandler(this.dgvReport_DataBindingComplete);
-            //
-            // fpReport
-            //
-            this.fpReport.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.fpReport.Location = new System.Drawing.Point(8, 8);
-            this.fpReport.Name = "fpReport";
-            this.fpReport.Size = new System.Drawing.Size(394, 403);
-            this.fpReport.TabIndex = 0;
             //
             // [BÖLÜM: Designer > Form ayarları]
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
-            this.ClientSize = new System.Drawing.Size(1060, 685);
-            this.Controls.Add(this.splReport);
-            this.Controls.Add(this.pnlSummary);
-            this.Controls.Add(this.pnlOptions);
+            this.BackColor = System.Drawing.Color.FromArgb(232, 237, 242);
+            this.ClientSize = new System.Drawing.Size(1060, 675);
+            this.Controls.Add(this.pnlReport);
+            this.Controls.Add(this.btnExportExcel);
+            this.Controls.Add(this.btnExportPdf);
+            this.Controls.Add(this.btnGenerate);
+            this.Controls.Add(this.grpReportType);
+            this.Controls.Add(this.grpRange);
             this.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.MinimumSize = new System.Drawing.Size(1000, 600);
+            this.MinimumSize = new System.Drawing.Size(1060, 560);
             this.Name = "ReportsForm";
-            this.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Reports";
             this.Load += new System.EventHandler(this.ReportsForm_Load);
-            this.pnlOptions.ResumeLayout(false);
-            this.grpReportType.ResumeLayout(false);
-            this.grpReportType.PerformLayout();
             this.grpRange.ResumeLayout(false);
             this.grpRange.PerformLayout();
-            this.pnlSummary.ResumeLayout(false);
-            this.splReport.Panel1.ResumeLayout(false);
-            this.splReport.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.splReport)).EndInit();
-            this.splReport.ResumeLayout(false);
+            this.grpReportType.ResumeLayout(false);
+            this.grpReportType.PerformLayout();
+            this.pnlReport.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.dgvReport)).EndInit();
             this.ResumeLayout(false);
         }
 
         #endregion
 
-        // [BÖLÜM: Designer > Kontrol alanları]
-        private System.Windows.Forms.Panel pnlOptions;
+        // [BÖLÜM: Forms > ReportsForm (Designer) > Kontrol alanları]
+        // [AMAÇ: Designer'ın oluşturduğu kontrollerin alan tanımları]
+        // [İÇERİK: Tarih aralığı, rapor tipi, butonlar, rapor kartı ve ToolTip]
         private System.Windows.Forms.GroupBox grpRange;
         private System.Windows.Forms.Label lblFrom;
         private System.Windows.Forms.DateTimePicker dtpFrom;
@@ -335,17 +278,14 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.GroupBox grpReportType;
         private System.Windows.Forms.RadioButton rdoTicketList;
         private System.Windows.Forms.RadioButton rdoRevenue;
-        private System.Windows.Forms.RadioButton rdoTechnician;
         private System.Windows.Forms.RadioButton rdoStatus;
         private System.Windows.Forms.Button btnGenerate;
         private System.Windows.Forms.Button btnExportPdf;
         private System.Windows.Forms.Button btnExportExcel;
-        private System.Windows.Forms.Panel pnlSummary;
+        private System.Windows.Forms.Panel pnlReport;
         private System.Windows.Forms.Label lblReportTitle;
-        private System.Windows.Forms.FlowLayoutPanel flpSummary;
-        private System.Windows.Forms.SplitContainer splReport;
         private System.Windows.Forms.DataGridView dgvReport;
-        private ScottPlot.WinForms.FormsPlot fpReport;
+        private System.Windows.Forms.Label lblSummary;
         private System.Windows.Forms.ToolTip tipReport;
     }
 }

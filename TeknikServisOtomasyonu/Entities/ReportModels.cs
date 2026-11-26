@@ -4,12 +4,13 @@
 namespace TeknikServisOtomasyonu.Entities
 {
     // [BÖLÜM: Entities > StatusCount]
-    // [AMAÇ: Durum dağılımı (pasta grafik) için bir durum ve o durumdaki fiş sayısı]
+    // [AMAÇ: Durum özeti raporu için bir durum ve o durumdaki fiş sayısı]
+    // [İÇERİK: ReportRepository.GetStatusCounts sonucu]
     public class StatusCount
     {
         // [BÖLÜM: Entities > StatusCount > Status]
         // [AMAÇ: Gruplanan fiş durumu]
-        // [İÇERİK: Pasta grafikte dilim etiketi olarak kullanılır]
+        // [İÇERİK: Rapor tablosunda satır etiketi]
         public TicketStatus Status { get; set; }
 
         // [BÖLÜM: Entities > StatusCount > Count]
@@ -19,7 +20,8 @@ namespace TeknikServisOtomasyonu.Entities
     }
 
     // [BÖLÜM: Entities > MonthlyRevenue]
-    // [AMAÇ: Aylık gelir (bar grafik) satırı: işçilik + parça = toplam, tamamlanan fiş sayısı]
+    // [AMAÇ: Aylık gelir raporu satırı: ay, tamamlanan fiş sayısı ve toplam ücret]
+    // [İÇERİK: Gelir = Completed/Delivered fişlerin LaborCost toplamı]
     public class MonthlyRevenue
     {
         // [BÖLÜM: Entities > MonthlyRevenue > Year]
@@ -37,83 +39,24 @@ namespace TeknikServisOtomasyonu.Entities
         // [İÇERİK: Rapor tablosunda bilgi sütunu]
         public int TicketCount { get; set; }
 
-        // [BÖLÜM: Entities > MonthlyRevenue > LaborTotal]
-        // [AMAÇ: O ayın toplam işçilik geliri]
-        // [İÇERİK: Σ ServiceTickets.LaborCost]
-        public decimal LaborTotal { get; set; }
-
-        // [BÖLÜM: Entities > MonthlyRevenue > PartsTotal]
-        // [AMAÇ: O ayın toplam parça geliri]
-        // [İÇERİK: Σ UsedParts.Quantity x UnitPrice]
-        public decimal PartsTotal { get; set; }
-
         // [BÖLÜM: Entities > MonthlyRevenue > Total]
-        // [AMAÇ: Aylık toplam gelir]
-        // [İÇERİK: Hesaplanan özellik: LaborTotal + PartsTotal (bar grafiğin değeri)]
-        public decimal Total => LaborTotal + PartsTotal;
+        // [AMAÇ: O ayın toplam geliri]
+        // [İÇERİK: Σ ServiceTickets.LaborCost]
+        public decimal Total { get; set; }
 
-        // [BÖLÜM: MonthlyRevenue > Label]
-        // [AMAÇ: Grafik ekseni etiketi, örn. "2026-05"]
+        // [BÖLÜM: Entities > MonthlyRevenue > Label]
+        // [AMAÇ: Rapor tablosundaki ay etiketi, örn. "2026-05"]
+        // [İÇERİK: Hesaplanan salt-okunur özellik]
         public string Label => $"{Year:0000}-{Month:00}";
-    }
-
-    // [BÖLÜM: Entities > TechnicianPerformance]
-    // [AMAÇ: Teknisyen performans raporu satırı]
-    // [İÇERİK: Atanan fiş, tamamlanan fiş, açık fiş, gelir ve ortalama onarım süresi (gün)]
-    public class TechnicianPerformance
-    {
-        // [BÖLÜM: Entities > TechnicianPerformance > TechnicianId]
-        // [AMAÇ: Raporlanan teknisyenin kullanıcı Id'si]
-        // [İÇERİK: Users.Id ile eşleşir]
-        public int TechnicianId { get; set; }
-
-        // [BÖLÜM: Entities > TechnicianPerformance > TechnicianName]
-        // [AMAÇ: Teknisyenin ad soyadı]
-        // [İÇERİK: Rapor tablosu ve grafikte etiket]
-        public string TechnicianName { get; set; } = string.Empty;
-
-        // [BÖLÜM: Entities > TechnicianPerformance > AssignedCount]
-        // [AMAÇ: Teknisyene atanmış toplam fiş sayısı]
-        // [İÇERİK: COUNT(ServiceTickets.Id)]
-        public int AssignedCount { get; set; }
-
-        // [BÖLÜM: Entities > TechnicianPerformance > CompletedCount]
-        // [AMAÇ: Tamamlanan / teslim edilen fiş sayısı]
-        // [İÇERİK: Durumu tamamlanmış sayılan fişlerin toplamı]
-        public int CompletedCount { get; set; }
-
-        // [BÖLÜM: Entities > TechnicianPerformance > OpenCount]
-        // [AMAÇ: Hâlâ açık olan fiş sayısı]
-        // [İÇERİK: Teknisyenin mevcut iş yükünü gösterir]
-        public int OpenCount { get; set; }
-
-        // [BÖLÜM: Entities > TechnicianPerformance > Revenue]
-        // [AMAÇ: Teknisyenin tamamladığı fişlerden elde edilen gelir]
-        // [İÇERİK: İşçilik + parça toplamı]
-        public decimal Revenue { get; set; }
-
-        // [BÖLÜM: Entities > TechnicianPerformance > AverageRepairDays]
-        // [AMAÇ: Kabulden tamamlanmaya kadar geçen ortalama gün]
-        // [İÇERİK: SQLite julianday farkı ile hesaplanır]
-        public double AverageRepairDays { get; set; }
     }
 
     // [BÖLÜM: Entities > DashboardStats]
     // [AMAÇ: Dashboard KPI kartları için özet sayılar]
+    // [İÇERİK: ReportRepository.GetDashboardStats tek bağlantıda doldurur]
     public class DashboardStats
     {
-        // [BÖLÜM: Entities > DashboardStats > TotalCustomers]
-        // [AMAÇ: Kayıtlı müşteri sayısı]
-        // [İÇERİK: Dashboard KPI kartı]
-        public int TotalCustomers { get; set; }
-
-        // [BÖLÜM: Entities > DashboardStats > TotalDevices]
-        // [AMAÇ: Kayıtlı cihaz sayısı]
-        // [İÇERİK: Dashboard KPI kartı]
-        public int TotalDevices { get; set; }
-
         // [BÖLÜM: Entities > DashboardStats > OpenTickets]
-        // [AMAÇ: Henüz kapanmamış fiş sayısı]
+        // [AMAÇ: Henüz tamamlanmamış (Received / InRepair) fiş sayısı]
         // [İÇERİK: Dashboard KPI kartı]
         public int OpenTickets { get; set; }
 
@@ -124,12 +67,17 @@ namespace TeknikServisOtomasyonu.Entities
 
         // [BÖLÜM: Entities > DashboardStats > RevenueThisMonth]
         // [AMAÇ: Bu ayki toplam gelir]
-        // [İÇERİK: Dashboard KPI kartı (para biçiminde gösterilir)]
+        // [İÇERİK: Dashboard KPI kartı (₺ biçiminde gösterilir)]
         public decimal RevenueThisMonth { get; set; }
 
-        // [BÖLÜM: Entities > DashboardStats > LowStockParts]
-        // [AMAÇ: Kritik stok seviyesinin altındaki parça sayısı]
-        // [İÇERİK: Dashboard KPI kartı; sıfırdan büyükse uyarı rengi]
-        public int LowStockParts { get; set; }
+        // [BÖLÜM: Entities > DashboardStats > TotalRevenue]
+        // [AMAÇ: Tüm zamanların toplam geliri]
+        // [İÇERİK: Dashboard KPI kartı (₺ biçiminde gösterilir)]
+        public decimal TotalRevenue { get; set; }
+
+        // [BÖLÜM: Entities > DashboardStats > TotalCustomers]
+        // [AMAÇ: Kayıtlı müşteri sayısı]
+        // [İÇERİK: Dashboard KPI kartı]
+        public int TotalCustomers { get; set; }
     }
 }

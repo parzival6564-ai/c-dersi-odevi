@@ -4,27 +4,29 @@
 namespace TeknikServisOtomasyonu.Entities
 {
     // [BÖLÜM: Entities > ServiceTicket]
-    // [AMAÇ: ServiceTickets tablosunun nesne karşılığı]
-    // [İÇERİK: Cihaz, teknisyen, arıza açıklaması, teşhis, durum, öncelik, işçilik ücreti, tarihler,
-    //          kullanılan parçalar listesi ve hesaplanan toplam maliyet]
+    // [AMAÇ: ServiceTickets tablosunun nesne karşılığı; BaseEntity'den kalıtımla Id ve CreatedAt alır]
+    // [İÇERİK: Cihaz, atanan teknisyen, arıza açıklaması, ücret (LaborCost), durum ve tarihler]
     public class ServiceTicket : BaseEntity
     {
-        // [BÖLÜM: ServiceTicket > Kapsüllenmiş alanlar]
-        // [AMAÇ: Arıza açıklaması boş, işçilik ücreti negatif olamaz]
+        // [BÖLÜM: Entities > ServiceTicket > Kapsüllenmiş alanlar]
+        // [AMAÇ: Arıza açıklaması boş, ücret negatif olamaz]
+        // [İÇERİK: Kontroller property set bloklarında yapılır]
         private string _problemDescription = string.Empty;
         private decimal _laborCost;
 
-        // [BÖLÜM: ServiceTicket > İlişki alanları]
-        // [AMAÇ: Bağlı cihaz ve atanmış teknisyen (atanmamışsa null)]
+        // [BÖLÜM: Entities > ServiceTicket > DeviceId]
+        // [AMAÇ: Fişin bağlı olduğu cihaz]
+        // [İÇERİK: FK -> Devices.Id, ON DELETE RESTRICT]
         public int DeviceId { get; set; }
 
         // [BÖLÜM: Entities > ServiceTicket > TechnicianId]
         // [AMAÇ: Fişe atanmış teknisyen (atanmamışsa null)]
-        // [İÇERİK: FK -> Users.Id, ON DELETE SET NULL]
+        // [İÇERİK: FK -> Users.Id, ON DELETE SET NULL; arayüzden seçilmez, TicketManager otomatik atar]
         public int? TechnicianId { get; set; }
 
-        // [BÖLÜM: ServiceTicket > ProblemDescription]
+        // [BÖLÜM: Entities > ServiceTicket > ProblemDescription]
         // [AMAÇ: Müşterinin bildirdiği arıza; boş olamaz]
+        // [İÇERİK: Kenar boşlukları kırpılarak saklanır]
         public string ProblemDescription
         {
             get => _problemDescription;
@@ -36,50 +38,38 @@ namespace TeknikServisOtomasyonu.Entities
             }
         }
 
-        // [BÖLÜM: ServiceTicket > LaborCost]
-        // [AMAÇ: İşçilik ücreti (decimal); negatif olamaz]
+        // [BÖLÜM: Entities > ServiceTicket > LaborCost]
+        // [AMAÇ: Servis ücreti (arayüzde "Price (₺)"); negatif olamaz]
+        // [İÇERİK: decimal tutulur, veritabanında REAL saklanır]
         public decimal LaborCost
         {
             get => _laborCost;
             set
             {
                 if (value < 0)
-                    throw new ArgumentException("Labor cost cannot be negative.", nameof(LaborCost));
+                    throw new ArgumentException("Price cannot be negative.", nameof(LaborCost));
                 _laborCost = value;
             }
         }
 
-        // [BÖLÜM: ServiceTicket > Durum ve tarih alanları]
-        // [AMAÇ: Teşhis, durum, öncelik ve fişin tarih bilgileri]
-        public string? Diagnosis { get; set; }
-
         // [BÖLÜM: Entities > ServiceTicket > Status]
         // [AMAÇ: Fişin iş akışındaki durumu]
-        // [İÇERİK: Varsayılan Received; geçişler TicketManager durum makinesiyle denetlenir]
+        // [İÇERİK: Varsayılan Received; geçişler TicketManager'daki "yalnız ileri" kuralıyla denetlenir]
         public TicketStatus Status { get; set; } = TicketStatus.Received;
-
-        // [BÖLÜM: Entities > ServiceTicket > Priority]
-        // [AMAÇ: Fişin öncelik seviyesi]
-        // [İÇERİK: Varsayılan Normal; listede renk/sıralama için kullanılır]
-        public TicketPriority Priority { get; set; } = TicketPriority.Normal;
 
         // [BÖLÜM: Entities > ServiceTicket > ReceivedDate]
         // [AMAÇ: Cihazın servise kabul tarihi]
         // [İÇERİK: Varsayılan DateTime.Now; tarih aralığı raporlarının filtresi]
         public DateTime ReceivedDate { get; set; } = DateTime.Now;
 
-        // [BÖLÜM: Entities > ServiceTicket > EstimatedDate]
-        // [AMAÇ: Tahmini teslim tarihi (isteğe bağlı)]
-        // [İÇERİK: Müşteriye verilen servis fişinde (PDF) gösterilir]
-        public DateTime? EstimatedDate { get; set; }
-
         // [BÖLÜM: Entities > ServiceTicket > CompletedDate]
         // [AMAÇ: Onarımın tamamlandığı tarih]
-        // [İÇERİK: Durum tamamlandığında atanır; ortalama onarım süresi hesabında kullanılır]
+        // [İÇERİK: Durum Completed/Delivered olunca atanır; gelir hesabı bu tarihe göre yapılır]
         public DateTime? CompletedDate { get; set; }
 
-        // [BÖLÜM: ServiceTicket > Görüntüleme alanları]
-        // [AMAÇ: Listelemede müşteri adı, cihaz bilgisi, teknisyen adı; Repository JOIN ile doldurur]
+        // [BÖLÜM: Entities > ServiceTicket > CustomerName]
+        // [AMAÇ: Listede müşteri adını göstermek]
+        // [İÇERİK: Veritabanı sütunu değil; TicketRepository JOIN ile doldurur]
         public string CustomerName { get; set; } = string.Empty;
 
         // [BÖLÜM: Entities > ServiceTicket > DeviceInfo]
@@ -88,29 +78,18 @@ namespace TeknikServisOtomasyonu.Entities
         public string DeviceInfo { get; set; } = string.Empty;
 
         // [BÖLÜM: Entities > ServiceTicket > TechnicianName]
-        // [AMAÇ: Atanmış teknisyenin adı]
+        // [AMAÇ: Atanmış teknisyenin adı (salt okunur etiket ve PDF için)]
         // [İÇERİK: Veritabanı sütunu değil; LEFT JOIN Users ile doldurulur]
         public string TechnicianName { get; set; } = string.Empty;
 
-        // [BÖLÜM: ServiceTicket > UsedParts]
-        // [AMAÇ: Fişte kullanılan parçalar (TicketRepository.GetById ile doldurulur)]
-        public List<UsedPart> UsedParts { get; set; } = new List<UsedPart>();
+        // [BÖLÜM: Entities > ServiceTicket > TotalCost]
+        // [AMAÇ: Fiş toplam tutarı]
+        // [İÇERİK: Sadeleştirilmiş modelde toplam = ücret (LaborCost); listede "Total" sütunu]
+        public decimal TotalCost => LaborCost;
 
-        // [BÖLÜM: ServiceTicket > Parça toplamı (dahili)]
-        // [AMAÇ: Liste sorgularında UsedParts yüklenmeden SQL ile hesaplanan parça toplamını taşır]
-        // [İÇERİK: UsedParts listesi doluysa liste kullanılır, değilse bu değer kullanılır]
-        public decimal PartsTotalFromDb { get; set; }
-
-        // [BÖLÜM: ServiceTicket > PartsTotal]
-        // [AMAÇ: Kullanılan parçaların toplam tutarı = Σ(Adet x Birim Fiyat)]
-        public decimal PartsTotal => UsedParts.Count > 0 ? UsedParts.Sum(p => p.LineTotal) : PartsTotalFromDb;
-
-        // [BÖLÜM: ServiceTicket > TotalCost]
-        // [AMAÇ: Fiş toplam tutarı = İşçilik + Parça toplamı]
-        public decimal TotalCost => LaborCost + PartsTotal;
-
-        // [BÖLÜM: ServiceTicket > ToString]
-        // [AMAÇ: Liste/ComboBox gösterimi]
+        // [BÖLÜM: Entities > ServiceTicket > ToString (override - polimorfizm)]
+        // [AMAÇ: object.ToString() metodunu ezerek fişin kısa özetini döndürür]
+        // [İÇERİK: Örn. "#7 - Dell Inspiron 15 (InRepair)"; log ve liste gösterimlerinde kullanılır]
         public override string ToString() => $"#{Id} - {DeviceInfo} ({Status})";
     }
 }

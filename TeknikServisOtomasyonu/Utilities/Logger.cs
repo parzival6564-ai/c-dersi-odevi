@@ -28,7 +28,7 @@ namespace TeknikServisOtomasyonu.Utilities
         public static void Info(string message) => Write("INFO", message, null);
 
         // [BÖLÜM: Logger > Warning]
-        // [AMAÇ: Uyarı seviyesinde kayıt (ör. hatalı giriş denemesi, düşük stok)]
+        // [AMAÇ: Uyarı seviyesinde kayıt (ör. hatalı giriş denemesi)]
         public static void Warning(string message) => Write("WARNING", message, null);
 
         // [BÖLÜM: Logger > Error]

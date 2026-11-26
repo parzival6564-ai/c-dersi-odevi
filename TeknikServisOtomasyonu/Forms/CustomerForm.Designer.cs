@@ -1,4 +1,4 @@
-// [DOSYA: CustomerForm.Designer.cs] [KATMAN: Forms (Arayüz)]
+﻿// [DOSYA: CustomerForm.Designer.cs] [KATMAN: Forms (Arayüz)]
 // [AÇIKLAMA: Müşteri ekranının Designer kodu - müşteri bilgi grubu, arama, müşteri listesi ve müşterinin cihazları]
 
 #nullable disable
@@ -35,7 +35,6 @@ namespace TeknikServisOtomasyonu.Forms
             // [BÖLÜM: Designer > Kontrol nesnelerinin oluşturulması ve SuspendLayout]
             this.components = new System.ComponentModel.Container();
             this.grpCustomer = new System.Windows.Forms.GroupBox();
-            this.btnShowDevices = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
             this.btnDelete = new System.Windows.Forms.Button();
             this.btnUpdate = new System.Windows.Forms.Button();
@@ -56,16 +55,11 @@ namespace TeknikServisOtomasyonu.Forms
             this.colFullName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colPhone = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colEmail = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colAddress = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colCreatedAt = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.lblDevicesTitle = new System.Windows.Forms.Label();
             this.dgvCustomerDevices = new System.Windows.Forms.DataGridView();
             this.colDevType = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDevBrand = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDevModel = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colDevSerial = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colDevOs = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colDevWarranty = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.errCustomer = new System.Windows.Forms.ErrorProvider(this.components);
             this.tipCustomer = new System.Windows.Forms.ToolTip(this.components);
             this.grpCustomer.SuspendLayout();
@@ -76,7 +70,6 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // [BÖLÜM: Designer > Müşteri bilgileri grubu (grpCustomer ve alanları)]
             //
-            this.grpCustomer.Controls.Add(this.btnShowDevices);
             this.grpCustomer.Controls.Add(this.btnClear);
             this.grpCustomer.Controls.Add(this.btnDelete);
             this.grpCustomer.Controls.Add(this.btnUpdate);
@@ -89,9 +82,10 @@ namespace TeknikServisOtomasyonu.Forms
             this.grpCustomer.Controls.Add(this.lblPhone);
             this.grpCustomer.Controls.Add(this.txtFullName);
             this.grpCustomer.Controls.Add(this.lblFullName);
-            this.grpCustomer.Location = new System.Drawing.Point(16, 12);
+            this.grpCustomer.Location = new System.Drawing.Point(24, 12);
+            this.grpCustomer.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.grpCustomer.Name = "grpCustomer";
-            this.grpCustomer.Size = new System.Drawing.Size(340, 404);
+            this.grpCustomer.Size = new System.Drawing.Size(340, 362);
             this.grpCustomer.TabIndex = 0;
             this.grpCustomer.TabStop = false;
             this.grpCustomer.Text = "Customer Details";
@@ -171,9 +165,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnAdd
             //
-            this.btnAdd.Location = new System.Drawing.Point(16, 306);
+            this.btnAdd.Location = new System.Drawing.Point(16, 308);
             this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(70, 36);
+            this.btnAdd.Size = new System.Drawing.Size(70, 38);
             this.btnAdd.TabIndex = 8;
             this.btnAdd.Text = "Add";
             this.btnAdd.UseVisualStyleBackColor = true;
@@ -181,9 +175,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnUpdate
             //
-            this.btnUpdate.Location = new System.Drawing.Point(91, 306);
+            this.btnUpdate.Location = new System.Drawing.Point(91, 308);
             this.btnUpdate.Name = "btnUpdate";
-            this.btnUpdate.Size = new System.Drawing.Size(80, 36);
+            this.btnUpdate.Size = new System.Drawing.Size(80, 38);
             this.btnUpdate.TabIndex = 9;
             this.btnUpdate.Text = "Update";
             this.btnUpdate.UseVisualStyleBackColor = true;
@@ -191,9 +185,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnDelete
             //
-            this.btnDelete.Location = new System.Drawing.Point(176, 306);
+            this.btnDelete.Location = new System.Drawing.Point(176, 308);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(70, 36);
+            this.btnDelete.Size = new System.Drawing.Size(70, 38);
             this.btnDelete.TabIndex = 10;
             this.btnDelete.Text = "Delete";
             this.btnDelete.UseVisualStyleBackColor = true;
@@ -201,29 +195,18 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnClear
             //
-            this.btnClear.Location = new System.Drawing.Point(251, 306);
+            this.btnClear.Location = new System.Drawing.Point(251, 308);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(70, 36);
+            this.btnClear.Size = new System.Drawing.Size(59, 38);
             this.btnClear.TabIndex = 11;
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
             this.btnClear.Click += new System.EventHandler(this.btnClear_Click);
             //
-            // btnShowDevices
-            //
-            this.btnShowDevices.Location = new System.Drawing.Point(16, 350);
-            this.btnShowDevices.Name = "btnShowDevices";
-            this.btnShowDevices.Size = new System.Drawing.Size(305, 36);
-            this.btnShowDevices.TabIndex = 12;
-            this.btnShowDevices.Text = "Manage Devices of Customer...";
-            this.btnShowDevices.UseVisualStyleBackColor = true;
-            this.btnShowDevices.Click += new System.EventHandler(this.btnShowDevices_Click);
-            //
             // lblHint
             //
-            this.lblHint.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblHint.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.lblHint.Location = new System.Drawing.Point(16, 426);
+            this.lblHint.Location = new System.Drawing.Point(24, 386);
             this.lblHint.Name = "lblHint";
             this.lblHint.Size = new System.Drawing.Size(340, 60);
             this.lblHint.TabIndex = 1;
@@ -232,7 +215,7 @@ namespace TeknikServisOtomasyonu.Forms
             // [BÖLÜM: Designer > Arama alanı ve kayıt sayısı]
             //
             this.lblSearch.AutoSize = true;
-            this.lblSearch.Location = new System.Drawing.Point(372, 18);
+            this.lblSearch.Location = new System.Drawing.Point(384, 18);
             this.lblSearch.Name = "lblSearch";
             this.lblSearch.Size = new System.Drawing.Size(48, 17);
             this.lblSearch.TabIndex = 2;
@@ -240,7 +223,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // txtSearch
             //
-            this.txtSearch.Location = new System.Drawing.Point(372, 40);
+            this.txtSearch.Location = new System.Drawing.Point(384, 40);
             this.txtSearch.Name = "txtSearch";
             this.txtSearch.PlaceholderText = "Name, phone or email...";
             this.txtSearch.Size = new System.Drawing.Size(380, 25);
@@ -250,7 +233,6 @@ namespace TeknikServisOtomasyonu.Forms
             // lblCount
             //
             this.lblCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblCount.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblCount.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblCount.Location = new System.Drawing.Point(784, 42);
             this.lblCount.Name = "lblCount";
@@ -265,12 +247,10 @@ namespace TeknikServisOtomasyonu.Forms
             this.dgvCustomers.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colFullName,
             this.colPhone,
-            this.colEmail,
-            this.colAddress,
-            this.colCreatedAt});
-            this.dgvCustomers.Location = new System.Drawing.Point(372, 76);
+            this.colEmail});
+            this.dgvCustomers.Location = new System.Drawing.Point(384, 76);
             this.dgvCustomers.Name = "dgvCustomers";
-            this.dgvCustomers.Size = new System.Drawing.Size(672, 368);
+            this.dgvCustomers.Size = new System.Drawing.Size(660, 368);
             this.dgvCustomers.TabIndex = 5;
             this.dgvCustomers.SelectionChanged += new System.EventHandler(this.dgvCustomers_SelectionChanged);
             //
@@ -295,27 +275,12 @@ namespace TeknikServisOtomasyonu.Forms
             this.colEmail.HeaderText = "Email";
             this.colEmail.Name = "colEmail";
             //
-            // colAddress
-            //
-            this.colAddress.DataPropertyName = "Address";
-            this.colAddress.FillWeight = 140F;
-            this.colAddress.HeaderText = "Address";
-            this.colAddress.Name = "colAddress";
-            //
-            // colCreatedAt
-            //
-            this.colCreatedAt.DataPropertyName = "CreatedAt";
-            this.colCreatedAt.DefaultCellStyle.Format = "dd.MM.yyyy";
-            this.colCreatedAt.FillWeight = 70F;
-            this.colCreatedAt.HeaderText = "Registered";
-            this.colCreatedAt.Name = "colCreatedAt";
-            //
             // [BÖLÜM: Designer > Seçili müşterinin cihazları (alt liste)]
             //
             this.lblDevicesTitle.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.lblDevicesTitle.AutoSize = true;
-            this.lblDevicesTitle.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblDevicesTitle.Location = new System.Drawing.Point(372, 456);
+            this.lblDevicesTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F);
+            this.lblDevicesTitle.Location = new System.Drawing.Point(384, 456);
             this.lblDevicesTitle.Name = "lblDevicesTitle";
             this.lblDevicesTitle.Size = new System.Drawing.Size(207, 17);
             this.lblDevicesTitle.TabIndex = 6;
@@ -327,13 +292,10 @@ namespace TeknikServisOtomasyonu.Forms
             this.dgvCustomerDevices.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colDevType,
             this.colDevBrand,
-            this.colDevModel,
-            this.colDevSerial,
-            this.colDevOs,
-            this.colDevWarranty});
-            this.dgvCustomerDevices.Location = new System.Drawing.Point(372, 480);
+            this.colDevModel});
+            this.dgvCustomerDevices.Location = new System.Drawing.Point(384, 480);
             this.dgvCustomerDevices.Name = "dgvCustomerDevices";
-            this.dgvCustomerDevices.Size = new System.Drawing.Size(672, 189);
+            this.dgvCustomerDevices.Size = new System.Drawing.Size(660, 189);
             this.dgvCustomerDevices.TabIndex = 7;
             this.dgvCustomerDevices.TabStop = false;
             //
@@ -357,25 +319,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.colDevModel.HeaderText = "Model";
             this.colDevModel.Name = "colDevModel";
             //
-            // colDevSerial
-            //
-            this.colDevSerial.DataPropertyName = "SerialNumber";
-            this.colDevSerial.HeaderText = "Serial No";
-            this.colDevSerial.Name = "colDevSerial";
-            //
-            // colDevOs
-            //
-            this.colDevOs.DataPropertyName = "OsName";
-            this.colDevOs.HeaderText = "OS";
-            this.colDevOs.Name = "colDevOs";
-            //
-            // colDevWarranty
-            //
-            this.colDevWarranty.DataPropertyName = "UnderWarranty";
-            this.colDevWarranty.FillWeight = 70F;
-            this.colDevWarranty.HeaderText = "Warranty";
-            this.colDevWarranty.Name = "colDevWarranty";
-            //
             // [BÖLÜM: Designer > Bileşenler (hata sağlayıcı)]
             //
             this.errCustomer.BlinkStyle = System.Windows.Forms.ErrorBlinkStyle.NeverBlink;
@@ -385,7 +328,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
+            this.BackColor = System.Drawing.Color.FromArgb(232, 237, 242);
             this.ClientSize = new System.Drawing.Size(1060, 685);
             this.Controls.Add(this.dgvCustomerDevices);
             this.Controls.Add(this.lblDevicesTitle);
@@ -426,7 +369,6 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.Button btnUpdate;
         private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnClear;
-        private System.Windows.Forms.Button btnShowDevices;
         private System.Windows.Forms.Label lblHint;
         private System.Windows.Forms.Label lblSearch;
         private System.Windows.Forms.TextBox txtSearch;
@@ -435,16 +377,11 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.DataGridViewTextBoxColumn colFullName;
         private System.Windows.Forms.DataGridViewTextBoxColumn colPhone;
         private System.Windows.Forms.DataGridViewTextBoxColumn colEmail;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colAddress;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colCreatedAt;
         private System.Windows.Forms.Label lblDevicesTitle;
         private System.Windows.Forms.DataGridView dgvCustomerDevices;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDevType;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDevBrand;
         private System.Windows.Forms.DataGridViewTextBoxColumn colDevModel;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colDevSerial;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colDevOs;
-        private System.Windows.Forms.DataGridViewCheckBoxColumn colDevWarranty;
         private System.Windows.Forms.ErrorProvider errCustomer;
         private System.Windows.Forms.ToolTip tipCustomer;
     }

@@ -1,122 +1,76 @@
-# 04 — Olası Jüri Soruları ve Model Cevaplar
+# 04 — Olası Jüri Soruları ve Cevaplar
 
-> Cevapları ezberlemeyin; her cevaptaki **dosya/metot** adını açıp gösterebilecek durumda olun.
+## Mimari
 
-## A. Genel Tasarım
+**S: Neden katmanlı mimari?**
+C: Sorumluluklar ayrıldı: Forms yalnız gösterir, Business kuralları uygular, DataAccess SQL çalıştırır. Bir kuralı (örn. durum geçişi) değiştirmek için tek bir sınıfa (`TicketManager`) bakmak yeterli; form koduna dokunmayız.
 
-**1. Neden SQLite?**
-Kurulum gerektirmez (sunucu yok), tek dosya (`teknikservis.db`), taşınabilir; ders projesi ve tek bilgisayarlı küçük bir servis için yeterli. Yine de gerçek ilişkisel veritabanı: FK, CHECK, UNIQUE, indeks ve transaction destekler. ADO.NET kullandığımız için SQL Server'a geçişte yalnız DataAccess katmanı (bağlantı sınıfı ve bazı SQL fonksiyonları) değişir.
+**S: Bir form veritabanına doğrudan erişiyor mu?**
+C: Hayır. Formlar yalnız Manager/Service sınıflarını çağırır (`_ticketManager.CreateTicket(...)`). SQL yalnız `DataAccess` klasöründeki repository'lerde vardır.
 
-**2. Neden katmanlı mimari?**
-Sorumluluk ayrımı: Form yalnız gösterir, Business kuralları uygular, DataAccess SQL çalıştırır. Kurallar tek yerde olduğu için hem formdan hem `--selftest`'ten aynı kural çalışır; arayüz değişse kurallar değişmez; hata ayıklamak ve test etmek kolaylaşır. Form hiçbir yerde SQL içermez.
+**S: Hatalar nasıl yönetiliyor?**
+C: Repository'ler veritabanı hatasını `DataAccessException`'a sarar; `ManagerBase.Execute` bunu `BusinessException`'a çevirir; form `try-catch` ile yakalayıp `DialogHelper` ile gösterir. Beklenmeyen hatalar `Logger` ile `logs/app.log`'a yazılır, `Program`'daki global yakalayıcı uygulamanın çökmesini engeller.
 
-**3. Neden ORM (Entity Framework) kullanmadınız?**
-Dersin amacı veritabanı ve SQL'i göstermek; ADO.NET ile parametreli sorgu, transaction, JOIN ve entity eşlemeyi (`Map` metotları) kendimiz yazdık. Ne olduğunu her satırda açıklayabiliyoruz.
+## OOP
 
-**4. Kaç modül var?**
-7: Dashboard, Müşteriler, Cihazlar, Servis Fişleri, Parça & Stok, Kullanıcılar (yalnız Admin), Raporlar. (+ Giriş, Şifre Değiştirme, Hakkında.) `Forms/MainDashboardForm.cs` → `AppModule` enum ve `NavigateTo`.
+**S: Kalıtımı nerede kullandınız?**
+C: `BaseEntity` soyut sınıfı `Id` ve `CreatedAt` alanlarını tanımlar; `User`, `Customer`, `Device`, `ServiceTicket` bundan türer. Ayrıca tüm manager'lar `ManagerBase`'den türeyip ortak `Execute` hata çevirisini kalıtımla alır.
 
-## B. Veritabanı
+**S: Polimorfizm örneği?**
+C: Her varlık `ToString()` metodunu override eder. Fiş formunda cihaz ComboBox'ına `Device` nesnesi eklenir; ComboBox `ToString()` çağırır ve `"[Laptop] Lenovo ThinkPad T14"` görünür. Aynı çağrı `Customer` için `"Ahmet Yılmaz - 0532..."` döndürür — hangi metodun çalışacağı çalışma zamanında nesnenin türüne göre belirlenir.
 
-**5. Tabloları ve ilişkileri anlatın.**
-6 tablo: Users, Customers, Devices, ServiceTickets, Parts, UsedParts. Customer 1-N Device, Device 1-N ServiceTicket, User 1-N ServiceTicket (teknisyen), ServiceTicket N-N Part (ara tablo UsedParts; adet ve o anki birim fiyat tutulur). Diyagram: [docs/01](01-Veritabani.md).
+**S: `IRepository<T>` ne işe yarıyor?**
+C: Tüm repository'ler aynı CRUD sözleşmesini (GetAll, GetById, Add, Update, Delete) uygular. `where T : BaseEntity` kısıtı yalnız varlık sınıflarının kullanılmasını garanti eder. Bu hem soyutlama (arayüz) hem generic kullanımıdır.
 
-**6. Müşteriyi silersem ne olur?**
-Cihazı varsa silinemez. Önce `CustomerManager.Delete` → `CustomerRepository.HasDevices` kontrolüyle anlaşılır mesaj verilir; arkasında `ON DELETE RESTRICT` FK kısıtı son güvencedir. Amaç servis geçmişini korumak.
+**S: Kapsülleme örneği?**
+C: `ServiceTicket.LaborCost` setter'ı negatif değeri reddeder; `Customer.Phone` boş atanamaz. `Session.CurrentUser`'ın setter'ı `private`'tır; oturum yalnız `Start/End` ile değişir.
 
-**7. Neden bazı FK'lar CASCADE, bazıları SET NULL?**
-- `UsedParts → ServiceTickets` **CASCADE**: parça satırı fişin parçasıdır, fiş yoksa anlamsızdır (silmeden önce stok iade edilir).
-- `ServiceTickets → Users` **SET NULL**: teknisyen silinse de fiş kaybolmamalı, "atanmamış" olur.
-- Diğerleri **RESTRICT**: geçmişi bozacak silme engellenir.
+## Veritabanı
 
-**8. Laptop ve Smartphone tabloda nasıl tutuluyor?**
-Tek Tablo Kalıtımı (TPH): tek `Devices` tablosu, `DeviceType` ayırıcı sütunu (`CHECK IN ('Laptop','Smartphone')`). Türe özel sütunlar (Processor, RamGb / Imei) diğer türde NULL. `DeviceRepository.Map` satırı okuyup doğru alt sınıfı üretir.
+**S: Kaç tablo var, ilişkiler neler?**
+C: 4 tablo: Users, Customers, Devices, ServiceTickets. Müşteri 1-N cihaz, cihaz 1-N fiş, teknisyen (User) 1-N fiş. Cihazı olan müşteri ve fişi olan cihaz silinemez (RESTRICT); teknisyen silinirse fişleri "atanmamış" kalır (SET NULL).
 
-**9. Transaction nedir, nerede kullandınız?**
-Birden çok SQL işleminin "ya hepsi ya hiçbiri" çalışmasıdır (atomiklik). `UsedPartRepository.AddWithStockDecrease`: stok düşümü (UPDATE) + parça satırı ekleme (INSERT) tek transaction; biri başarısızsa `Rollback`. Ayrıca `DeleteWithStockRestore`, `UsedPartRepository.Update`, `TicketRepository.Delete` (stok iadesi + silme) ve `DatabaseInitializer.Initialize` (şema + seed).
+**S: Neden `DeviceType` bir metin sütunu, ayrı tablo veya sınıf değil?**
+C: Laptop ve Smartphone artık aynı alanlara sahip (marka, model, seri no, garanti); davranış farkı yok. Ayrı sınıf/tablo karmaşıklık eklerdi. Geçerli değerler üç yerde korunur: `Device.TypeLaptop/TypeSmartphone` sabitleri, `ValidationHelper.IsValidDeviceType` ve veritabanındaki `CHECK (DeviceType IN ('Laptop','Smartphone'))`.
 
-**10. Stok yetersizse ne olur?**
-Üç katmanlı koruma:
-1. `TicketManager.AddUsedPart` ön kontrol → "Insufficient stock for X (available: n)" mesajı.
-2. Transaction içinde `UPDATE … WHERE Id=@partId AND StockQuantity >= @qty` → 0 satır etkilenirse `InvalidOperationException` + `Rollback` (aynı anda iki kullanıcı son parçayı alırsa bile).
-3. Veritabanında `CHECK (StockQuantity >= 0)`.
+**S: Transaction nerede kullanılıyor?**
+C: (1) `DatabaseInitializer`: şema + kullanıcılar + örnek veri ya tamamen kurulur ya hiç. (2) `TicketRepository.Delete`: fiş silme transaction içinde yapılır; tam 1 satır silinirse `Commit`, aksi halde ya da hata olursa `Rollback`.
 
-**11. Tarihleri neden TEXT sakladınız?**
-SQLite'ın ayrı tarih tipi yok. ISO-8601 (`yyyy-MM-dd HH:mm:ss`, InvariantCulture) metin olarak doğru sıralanır, `julianday()` ile gün farkı hesaplanır (ortalama onarım süresi raporu). Dönüşüm `DbConnectionHelper.ToDbDate / GetDate`.
+**S: SQL Injection'a karşı ne yaptınız?**
+C: Tüm sorgular parametreli: `WHERE Id = @id` + `command.AddParam("@id", id)`. Kullanıcı metni SQL metnine asla birleştirilmez.
 
-**12. İndeksleri neden eklediniz?**
-Sık arama/JOIN/filtre yapılan sütunlar: `Devices.CustomerId`, `ServiceTickets.Status / TechnicianId / ReceivedDate`, `UsedParts.TicketId` vb. Veri büyüdüğünde tam tablo taramasını önler.
+**S: Para neden REAL saklanıp decimal kullanılıyor?**
+C: SQLite'ın ondalık tipi yok; REAL saklayıp C#'ta `decimal`'e çevirip 2 haneye yuvarlıyoruz (`DbConnectionHelper.GetMoney/ToDbMoney`). Hesaplar C# tarafında `decimal` ile hatasız yapılır.
 
-## C. OOP
+## İş Kuralları
 
-**13. Kalıtım nerede?**
-`BaseEntity` (Id, CreatedAt) → tüm entity'ler; `Device` (abstract) → `Laptop`, `Smartphone`; `ManagerBase` → tüm Manager'lar; `Exception` → `BusinessException`, `DataAccessException`.
+**S: Teknisyen nasıl atanıyor?**
+C: Arayüzde teknisyen seçimi yok. `TicketManager.ChooseTechnician`: fişi açan kişi Technician ise fiş kendisine atanır; Admin ise `UserRepository.GetTechnicians()` listesinden `Random.Shared` ile rastgele bir teknisyen seçilir; hiç teknisyen yoksa fiş atanmamış (null) kalır. Atanan kişi fiş detayında salt-okunur etikette gösterilir.
 
-**14. Polimorfizm nerede?**
-`Device.GetDeviceType()` abstract, `GetSummary()` virtual; alt sınıflar override eder. `DeviceRepository` INSERT'te `entity.GetDeviceType()` çağırır — elindekinin Laptop mı Smartphone mı olduğunu bilmeden doğru değer yazılır. Fiş ekranındaki cihaz ComboBox'ı `ToString()` → `GetSummary()` ile her cihazın kendi özetini gösterir. `DeviceManager.CreateDevice` fabrika metodu `Device` tipinde doğru alt sınıfı döndürür. Ayrıca metot aşırı yükleme (overload): `ValidationHelper.Positive(int)` / `Positive(decimal)`.
+**S: Durum geçişleri nasıl kontrol ediliyor?**
+C: 4 durum var: Received → InRepair → Completed → Delivered. Kural tek satır: `(int)yeni == (int)eski + 1` (yalnız bir adım ileri). Arayüz de yalnız mevcut durumu ve bir sonrakini gösterir. Delivered son durumdur; fiş artık düzenlenemez. Completed/Delivered'a geçerken `CompletedDate` atanır.
 
-**15. Kapsülleme örneği?**
-`Customer.Phone`, `Device.Brand`, `ServiceTicket.LaborCost`, `Part.StockQuantity` gibi özelliklerin setter'ı private alanı korur; geçersiz değerde `ArgumentException` fırlatır — nesne hiçbir zaman geçersiz durumda olamaz. `Session.CurrentUser { get; private set; }`, `ValidationResult.Errors` salt okunur liste.
+**S: Gelir nasıl hesaplanıyor?**
+C: Completed veya Delivered fişlerin `LaborCost` (arayüzde "Price") toplamı; tarih filtresi `CompletedDate` üzerinden. Dashboard'da bu ay ve tüm zamanlar, raporda aylara göre gösterilir.
 
-**16. Abstract class ile interface farkı burada ne?**
-`Device` abstract class: ortak alan ve kod (Brand, Model, doğrulama, `GetSummary` varsayılanı) taşır, "Laptop **bir** Device'tır" (is-a). `IRepository<T>` interface: yalnız sözleşme (GetAll/GetById/Add/Update/Delete), kod yok; her repository kendi SQL'iyle uygular (can-do). Bir sınıf tek sınıftan türeyebilir ama birden çok interface uygulayabilir.
+**S: Teknisyen başkasının fişini görebilir mi?**
+C: Hayır. `GetTicketsForCurrentUser` teknisyen için yalnız `TechnicianId = kendi Id` olan fişleri getirir; `GetById` başkasının fişinde hata verir. Fiş silme ve kullanıcı yönetimi `Session.RequireAdmin()` ile korunur — kontrol iş katmanında, sadece butonu gizlemek değil.
 
-**17. Generic nerede ve ne kazandırıyor?**
-`IRepository<T> where T : BaseEntity` — 6 entity için tek CRUD sözleşmesi; kısıt sayesinde `T` mutlaka `Id`'ye sahip. `ManagerBase.Execute<T>(Func<T>)` — her dönüş tipinde aynı try-catch. Tip güvenliği + kod tekrarının önlenmesi.
+## Güvenlik
 
-**18. Özel exception sınıflarına neden ihtiyaç duydunuz?**
-Hatanın kaynağını ayırt etmek için: `DataAccessException` (veri katmanı), `BusinessException` (kullanıcıya gösterilecek kural ihlali). `ManagerBase.Execute` alt katman hatalarını iç istisnayı (`InnerException`) koruyarak `BusinessException`'a çevirir; form yalnız `BusinessException` mesajını gösterir, beklenmeyen hatalar loglanır.
+**S: Şifreler nasıl saklanıyor?**
+C: Düz metin değil. PBKDF2-SHA256, 100.000 iterasyon, kullanıcıya özel 16 byte rastgele salt. Doğrulamada `FixedTimeEquals` kullanılır (zamanlama saldırısına karşı).
 
-## D. Güvenlik ve Roller
+**S: Admin kendini silebilir mi?**
+C: Hayır; kendi Admin rolünü de kaldıramaz. Ayrıca sistemde en az bir Admin kalmak zorundadır (`UserManager.EnsureAnotherAdminExists`).
 
-**19. Şifreler nasıl saklanıyor?**
-Asla düz metin değil. `PasswordHasher.HashPassword`: 16 byte rastgele salt + PBKDF2-SHA256, 100.000 iterasyon, 32 byte hash; ikisi Base64 olarak `Users.PasswordHash` ve `Salt` sütunlarında. Girişte aynı salt ile yeniden hash'lenip `CryptographicOperations.FixedTimeEquals` ile karşılaştırılır (zamanlama saldırısına karşı). Salt sayesinde aynı şifreler farklı hash üretir, hazır tablo (rainbow table) saldırısı işe yaramaz.
+## Arayüz ve Test
 
-**20. SQL injection'ı nasıl önlüyorsunuz?**
-Tüm sorgular parametreli: `command.CommandText = "... WHERE Id = @id"; command.AddParam("@id", id);`. Kullanıcı girdisi SQL metnine hiç eklenmez; veritabanı onu veri olarak işler. Örn. arama kutusuna `' OR 1=1 --` yazılsa sadece bu metin aranır.
+**S: Hangi WinForms kontrollerini kullandınız?**
+C: Label, TextBox, Button, ComboBox, CheckBox ("Show password", "Under warranty"), RadioButton (cihaz türü, rapor türü), DataGridView, ListView (dashboard son fişler), DateTimePicker (raporlar), NumericUpDown (fiyat), MenuStrip, StatusStrip, Panel, GroupBox, ErrorProvider, ToolTip, Timer.
 
-**21. Roller nasıl çalışıyor?**
-`AuthService.Login` başarılıysa `Session.Start(user)`. Her Manager metodunda `Session.RequireLogin()` veya `Session.RequireAdmin()` çağrılır (örn. `UserManager`, `InventoryManager.Add/Update/Delete/RestockPart`, `TicketManager.DeleteTicket/AssignTechnician`). Teknisyen yalnız kendisine atanmış fişleri görür (`FilterForCurrentUser`, `EnsureCanAccess`). Arayüzde menü gizleme (`ApplyRolePermissions`) sadece kolaylık — gerçek kontrol iş katmanında, yani form atlatılsa bile işlem reddedilir.
+**S: Doğrulama hataları kullanıcıya nasıl gösteriliyor?**
+C: `ErrorProvider` ile ilgili alanın yanında kırmızı ikon + açıklama; aynı kurallar `ValidationHelper`'da tanımlı olduğu için iş katmanı da aynı kontrolü yapar.
 
-**22. Admin kendini silerse ne olur?**
-`UserManager` kullanıcının kendi hesabını silmesini/pasifleştirmesini engeller (`IsCurrentUser`) ve `EnsureAnotherActiveAdminExists` ile sistemde en az bir aktif Admin kalmasını garanti eder.
-
-**23. Kaba kuvvet (brute force) girişe karşı önlem?**
-`LoginForm`: 3 hatalı denemede 10 saniye kilit (`MaxFailedAttempts`, `LockoutSeconds`, Timer). Hatalı denemeler `Logger.Warning` ile loglanır. Kullanıcı yok / şifre yanlış durumlarında aynı mesaj verilir (kullanıcı adı tahmin edilemez).
-
-## E. C# / WinForms Teknik
-
-**24. `using` bağlantılarda ne işe yarıyor?**
-`using var connection = DbConnectionHelper.CreateConnection();` — blok bittiğinde (hata olsa bile) `Dispose()` çağrılır, bağlantı kapanır, kaynak sızıntısı olmaz. Derleyici bunu `try/finally` bloğuna çevirir. Aynısı `SqliteCommand`, `SqliteDataReader` ve `SqliteTransaction` için de uygulanır.
-
-**25. Designer dosyası ile .cs dosyası nasıl ilişkili?**
-İkisi aynı sınıfın iki parçasıdır: `partial class CustomerForm`. `CustomerForm.Designer.cs` Visual Studio tasarımcısının ürettiği kontrol tanımlarını ve `InitializeComponent()` metodunu içerir; `CustomerForm.cs` olay işleyicileri ve iş mantığını içerir. Derleyici ikisini tek sınıf olarak birleştirir. Kurucuda ilk iş `InitializeComponent()` çağrılır. Böylece tasarımcı kodu ile bizim kodumuz birbirini ezmez.
-
-**26. Validation nasıl yapılıyor?**
-Üç seviye: (1) Formda `ErrorProvider` ile alan yanında anında uyarı; (2) Business'ta `ValidationHelper` kuralları `ValidationResult` içinde toplanıp `ThrowIfInvalid()` ile tek mesajda gösterilir (e-posta regex, telefon normalizasyonu, IMEI Luhn, şifre ≥ 6 karakter, tarih aralığı); (3) entity setter'ları ve veritabanı CHECK kısıtları.
-
-**27. try-catch nerede ve neden?**
-Repository'lerde SQLite hataları `DataAccessException`'a sarılır; `ManagerBase.Execute` bunları `BusinessException`'a çevirir; formlar `catch (BusinessException)` ile kullanıcıya mesaj gösterir, `catch (Exception)` ile beklenmeyeni loglar. Yakalanmayan her şey `Program.cs` içinde `Application.ThreadException` ve `AppDomain.UnhandledException` ile yakalanıp `logs/app.log`'a yazılır — uygulama çökmez.
-
-**28. Raporlar ve grafikler nasıl üretiliyor?**
-`ReportRepository` GROUP BY sorguları (durum dağılımı, aylık gelir, teknisyen performansı) → `ReportService` `DataTable` üretir → `ReportsForm` tabloyu DataGridView'de, grafiği ScottPlot ile (`FormHelper.DrawStatusPie`, `DrawBarChart`) gösterir. Dışa aktarma: `PdfReceiptGenerator.GenerateTableReport` (QuestPDF) ve `ExcelExportHelper.ExportDataTable` (ClosedXML). Servis fişi PDF'i: `PdfReceiptGenerator.GenerateReceipt`.
-
-**29. Servis fişinin durumu rastgele değiştirilebilir mi?**
-Hayır. `TicketManager.AllowedTransitions` bir durum makinesi tanımlar (örn. Received → Diagnosing veya Cancelled). `ChangeStatus` tanımsız geçişi reddeder; Completed için teşhis zorunlu; Delivered/Cancelled son durumdur, fiş kilitlenir. Arayüzdeki "Move to" listesi yalnız izinli durumları gösterir.
-
-**30. Test ettiniz mi, nasıl?**
-`dotnet run -- --selftest`: arayüz açmadan veritabanı oluşturma, seed sayıları, login hash doğrulaması, rapor sorguları, stok düşümü / fazla stok reddi / stok iadesi (transaction) ve `BusinessSelfTest` iş kuralı testleri (39 kontrol) — sonuç `selftest.log`. `dotnet run -- --uitest`: tüm formları Admin ve Teknisyen olarak açıp PNG ekran görüntüsü alır, beklenmeyen MessageBox'u hata sayar.
-
-## F. Genişletme
-
-**31. Yeni bir cihaz türü (Tablet) nasıl eklenir?** (Adım adım)
-1. **Entity:** `Entities/Tablet.cs` → `public class Tablet : Device`; türe özel özellik (örn. `ScreenInches`, setter doğrulamalı); `public override string GetDeviceType() => "Tablet";` ve `GetSummary()` override.
-2. **Veritabanı:** `schema.sql` → `Devices.DeviceType` CHECK listesine `'Tablet'` ekle; yeni sütun gerekiyorsa (`ScreenInches REAL`) ekle. Mevcut `teknikservis.db` silinmeli (veya `ALTER TABLE` ile migrasyon).
-3. **DataAccess:** `DeviceRepository.Map` switch'ine `"Tablet" => new Tablet { … }` dalı; SELECT'e ve INSERT/UPDATE parametrelerine (`AddDeviceParams`) yeni sütun.
-4. **Business:** `DeviceManager` → `public const string TabletType = "Tablet";`, `DeviceTypes` listesine ekle, `CreateDevice` switch'ine `TabletType => new Tablet()`. `ValidationHelper.ValidateDevice` içine `else if (device is Tablet t)` kuralları.
-5. **Forms:** `DeviceForm.Designer.cs`'e `rdoTablet` RadioButton + alan grubu; `DeviceForm.cs` → `BuildDeviceFromFields` (tür seçimi ve `is Tablet` dalı), seçili cihazı forma doldurma, tür alan grubunu gösterme ve grid renk biçimlendirmesi.
-6. **Test:** `--selftest` ve demo.
-> Dikkat: Fiş, rapor, PDF kodu **değişmez** — hepsi `Device` ve `GetSummary()` üzerinden çalıştığı için polimorfizm sayesinde Tablet'i otomatik destekler. Bu, açık/kapalı (open/closed) prensibinin pratik örneğidir.
-
-**32. Çok kullanıcılı (ağ) ortama nasıl taşınır?**
-DataAccess katmanında `Microsoft.Data.Sqlite` yerine SQL Server sağlayıcısı (`Microsoft.Data.SqlClient`), bağlantı cümlesi ve SQLite'a özgü fonksiyonlar (`julianday`, `last_insert_rowid`, `strftime`) değiştirilir. Forms ve Business katmanları değişmez — katmanlı mimarinin faydası. Stok düşümündeki `WHERE StockQuantity >= @qty` koşulu eşzamanlı kullanımda zaten güvenlidir.
+**S: Projeyi nasıl test ettiniz?**
+C: `dotnet run -- --selftest`: veritabanı, seed, şifre hash'i, raporlar, transaction'lı silme ve iş kuralları (rastgele teknisyen ataması, 4 adımlı akış, rol kısıtları) otomatik test edilir. `--uitest`: tüm formlar Admin ve Teknisyen olarak açılıp PNG ekran görüntüsü alınır.

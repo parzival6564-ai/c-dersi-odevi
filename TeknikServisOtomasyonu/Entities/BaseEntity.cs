@@ -4,12 +4,14 @@
 namespace TeknikServisOtomasyonu.Entities
 {
     // [BÖLÜM: Entities > BaseEntity]
-    // [AMAÇ: Kalıtım (inheritance) ile tüm tablolara ortak alanları tek yerde tanımlar]
-    // [İÇERİK: Id (birincil anahtar), CreatedAt (kayıt oluşturulma zamanı); IRepository<T> kısıtı bu sınıfa dayanır]
+    // [AMAÇ: Kalıtımın (inheritance) ana örneği: User, Customer, Device ve ServiceTicket bu sınıftan türer]
+    // [İÇERİK: Id (birincil anahtar), CreatedAt (kayıt oluşturulma zamanı); abstract olduğu için doğrudan örneklenemez;
+    //          IRepository<T> generic kısıtı (where T : BaseEntity) bu sınıfa dayanır]
     public abstract class BaseEntity
     {
-        // [BÖLÜM: BaseEntity > Özellikler]
-        // [AMAÇ: Veritabanı birincil anahtarı ve oluşturulma tarihi]
+        // [BÖLÜM: Entities > BaseEntity > Id]
+        // [AMAÇ: Veritabanı birincil anahtarı]
+        // [İÇERİK: INSERT sonrası last_insert_rowid() ile doldurulur]
         public int Id { get; set; }
 
         // [BÖLÜM: Entities > BaseEntity > CreatedAt]

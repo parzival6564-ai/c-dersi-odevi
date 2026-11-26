@@ -1,4 +1,4 @@
-// [DOSYA: LoginForm.cs] [KATMAN: Forms (Arayüz)]
+﻿// [DOSYA: LoginForm.cs] [KATMAN: Forms (Arayüz)]
 // [AÇIKLAMA: Kullanıcı adı/şifre ile giriş ekranı; 3 hatalı denemede 10 saniyelik kilit, başarılı girişte ana paneli açar]
 
 using TeknikServisOtomasyonu.Business;
@@ -28,23 +28,20 @@ namespace TeknikServisOtomasyonu.Forms
         }
 
         // [BÖLÜM: Forms > LoginForm > ApplyTheme]
-        // [AMAÇ: Form, buton ve metin kutularını ortak modern temaya getirir; ipuçlarını tanımlar]
+        // [AMAÇ: Form, buton ve metin kutularını ortak sakin temaya getirir; ipuçlarını tanımlar]
+        // [İÇERİK: Solda yumuşak arduvaz marka paneli, sağda yuvarlak köşeli giriş kartı; fontlar Designer'dan gelir]
         private void ApplyTheme()
         {
             UiTheme.ApplyForm(this);
             pnlBrand.BackColor = UiTheme.Sidebar;
             lblLogo.BackColor = UiTheme.Accent;
-            pnlCard.BackColor = UiTheme.Surface;
-            lblSignIn.Font = UiTheme.FontTitle;
+            UiTheme.MakeCard(pnlCard);
+            lblSignIn.ForeColor = UiTheme.TextPrimary;
             UiTheme.StyleMutedLabel(lblSignInHint);
-            lblUsername.Font = UiTheme.FontBold;
-            lblPassword.Font = UiTheme.FontBold;
-            UiTheme.StyleTextBox(txtUsername);
-            UiTheme.StyleTextBox(txtPassword);
+            UiTheme.StyleInputs(pnlCard);
             UiTheme.StylePrimaryButton(btnLogin);
             UiTheme.StyleSecondaryButton(btnExit);
             lblError.ForeColor = UiTheme.Danger;
-            lblDemoHint.Font = UiTheme.FontSmall;
             lblDemoHint.ForeColor = UiTheme.TextMuted;
             tipLogin.SetToolTip(chkShowPassword, "Temporarily show the typed password");
             tipLogin.SetToolTip(btnLogin, "Sign in (Enter)");

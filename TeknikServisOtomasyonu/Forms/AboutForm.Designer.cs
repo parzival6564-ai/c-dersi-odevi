@@ -1,4 +1,4 @@
-// [DOSYA: AboutForm.Designer.cs] [KATMAN: Forms (Arayüz)]
+﻿// [DOSYA: AboutForm.Designer.cs] [KATMAN: Forms (Arayüz)]
 // [AÇIKLAMA: Hakkında penceresinin Designer kodu - uygulama adı, sürüm, ders/ekip bilgisi ve teknoloji listesi]
 
 #nullable disable
@@ -48,7 +48,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // [BÖLÜM: Designer > Üst lacivert bant (logo, ad, sürüm)]
             //
-            this.pnlTop.BackColor = System.Drawing.Color.FromArgb(30, 42, 58);
+            this.pnlTop.BackColor = System.Drawing.Color.FromArgb(59, 74, 92);
             this.pnlTop.Controls.Add(this.lblVersion);
             this.pnlTop.Controls.Add(this.lblAppName);
             this.pnlTop.Controls.Add(this.lblLogo);
@@ -60,7 +60,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // lblLogo
             //
-            this.lblLogo.BackColor = System.Drawing.Color.FromArgb(45, 127, 249);
+            this.lblLogo.BackColor = System.Drawing.Color.FromArgb(108, 155, 210);
             this.lblLogo.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
             this.lblLogo.ForeColor = System.Drawing.Color.White;
             this.lblLogo.Location = new System.Drawing.Point(24, 24);
@@ -84,7 +84,7 @@ namespace TeknikServisOtomasyonu.Forms
             // lblVersion
             //
             this.lblVersion.AutoSize = true;
-            this.lblVersion.ForeColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.lblVersion.ForeColor = System.Drawing.Color.FromArgb(230, 236, 242);
             this.lblVersion.Location = new System.Drawing.Point(96, 58);
             this.lblVersion.Name = "lblVersion";
             this.lblVersion.Size = new System.Drawing.Size(88, 17);
@@ -111,7 +111,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // lblTeam
             //
-            this.lblTeam.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            this.lblTeam.ForeColor = System.Drawing.Color.FromArgb(107, 122, 138);
             this.lblTeam.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblTeam.Location = new System.Drawing.Point(24, 192);
             this.lblTeam.Name = "lblTeam";
@@ -136,7 +136,7 @@ namespace TeknikServisOtomasyonu.Forms
             this.lblTech.Name = "lblTech";
             this.lblTech.Size = new System.Drawing.Size(384, 56);
             this.lblTech.TabIndex = 0;
-            this.lblTech.Text = "C# · .NET 8 · Windows Forms (3-layer architecture)\r\nSQLite with ADO.NET · QuestPDF · ClosedXML · ScottPlot";
+            this.lblTech.Text = "C# · .NET 8 · Windows Forms (3-layer architecture)\r\nSQLite with ADO.NET · QuestPDF · ClosedXML";
             //
             // btnClose
             //

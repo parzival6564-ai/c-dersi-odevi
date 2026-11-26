@@ -1,4 +1,4 @@
-// [DOSYA: LoginForm.Designer.cs] [KATMAN: Forms (Arayüz)]
+﻿// [DOSYA: LoginForm.Designer.cs] [KATMAN: Forms (Arayüz)]
 // [AÇIKLAMA: Giriş ekranının Visual Studio Designer kodu - sol marka paneli ve ortalanmış giriş kartı]
 
 #nullable disable
@@ -59,7 +59,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // [BÖLÜM: Designer > Marka paneli (sol lacivert alan)]
             //
-            this.pnlBrand.BackColor = System.Drawing.Color.FromArgb(30, 42, 58);
+            this.pnlBrand.BackColor = System.Drawing.Color.FromArgb(59, 74, 92);
             this.pnlBrand.Controls.Add(this.lblBrandFooter);
             this.pnlBrand.Controls.Add(this.lblAppSubtitle);
             this.pnlBrand.Controls.Add(this.lblAppTitle);
@@ -72,7 +72,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // lblLogo
             //
-            this.lblLogo.BackColor = System.Drawing.Color.FromArgb(45, 127, 249);
+            this.lblLogo.BackColor = System.Drawing.Color.FromArgb(108, 155, 210);
             this.lblLogo.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
             this.lblLogo.ForeColor = System.Drawing.Color.White;
             this.lblLogo.Location = new System.Drawing.Point(40, 120);
@@ -95,18 +95,18 @@ namespace TeknikServisOtomasyonu.Forms
             // lblAppSubtitle
             //
             this.lblAppSubtitle.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            this.lblAppSubtitle.ForeColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            this.lblAppSubtitle.ForeColor = System.Drawing.Color.FromArgb(230, 236, 242);
             this.lblAppSubtitle.Location = new System.Drawing.Point(40, 302);
             this.lblAppSubtitle.Name = "lblAppSubtitle";
             this.lblAppSubtitle.Size = new System.Drawing.Size(290, 70);
             this.lblAppSubtitle.TabIndex = 2;
-            this.lblAppSubtitle.Text = "Technical service and fault tracking automation. Tickets, devices, parts and reports in one place.";
+            this.lblAppSubtitle.Text = "Technical service and fault tracking automation. Customers, devices, tickets and reports in one place.";
             //
             // lblBrandFooter
             //
             this.lblBrandFooter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.lblBrandFooter.Font = new System.Drawing.Font("Segoe UI", 8.25F);
-            this.lblBrandFooter.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
+            this.lblBrandFooter.ForeColor = System.Drawing.Color.FromArgb(170, 183, 197);
             this.lblBrandFooter.Location = new System.Drawing.Point(40, 496);
             this.lblBrandFooter.Name = "lblBrandFooter";
             this.lblBrandFooter.Size = new System.Drawing.Size(290, 20);
@@ -116,7 +116,7 @@ namespace TeknikServisOtomasyonu.Forms
             // [BÖLÜM: Designer > Giriş kartı (beyaz panel ve içindeki alanlar)]
             //
             this.pnlCard.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.pnlCard.BackColor = System.Drawing.Color.White;
+            this.pnlCard.BackColor = System.Drawing.Color.FromArgb(247, 249, 251);
             this.pnlCard.Controls.Add(this.lblDemoHint);
             this.pnlCard.Controls.Add(this.btnExit);
             this.pnlCard.Controls.Add(this.btnLogin);
@@ -203,7 +203,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // lblError
             //
-            this.lblError.ForeColor = System.Drawing.Color.FromArgb(229, 72, 77);
+            this.lblError.ForeColor = System.Drawing.Color.FromArgb(201, 120, 120);
             this.lblError.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblError.Location = new System.Drawing.Point(32, 250);
             this.lblError.Name = "lblError";
@@ -234,7 +234,7 @@ namespace TeknikServisOtomasyonu.Forms
             // lblDemoHint
             //
             this.lblDemoHint.Font = new System.Drawing.Font("Segoe UI", 8.25F);
-            this.lblDemoHint.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            this.lblDemoHint.ForeColor = System.Drawing.Color.FromArgb(107, 122, 138);
             this.lblDemoHint.Location = new System.Drawing.Point(32, 398);
             this.lblDemoHint.Name = "lblDemoHint";
             this.lblDemoHint.Size = new System.Drawing.Size(316, 20);
@@ -252,7 +252,7 @@ namespace TeknikServisOtomasyonu.Forms
             this.AcceptButton = this.btnLogin;
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
+            this.BackColor = System.Drawing.Color.FromArgb(232, 237, 242);
             this.ClientSize = new System.Drawing.Size(880, 540);
             this.Controls.Add(this.pnlCard);
             this.Controls.Add(this.pnlBrand);

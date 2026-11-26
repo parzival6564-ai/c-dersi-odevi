@@ -1,5 +1,5 @@
-// [DOSYA: DeviceForm.Designer.cs] [KATMAN: Forms (Arayüz)]
-// [AÇIKLAMA: Cihaz ekranının Designer kodu - müşteri seçimi, cihaz tipi (Laptop/Smartphone), tipe özel alanlar ve cihaz listesi]
+﻿// [DOSYA: DeviceForm.Designer.cs] [KATMAN: Forms (Arayüz)]
+// [AÇIKLAMA: Cihaz ekranının Designer kodu - müşteri seçimi, cihaz türü (Laptop/Smartphone RadioButton), marka/model/seri no, garanti ve cihaz listesi]
 
 #nullable disable
 
@@ -39,18 +39,7 @@ namespace TeknikServisOtomasyonu.Forms
             this.btnDelete = new System.Windows.Forms.Button();
             this.btnUpdate = new System.Windows.Forms.Button();
             this.btnAdd = new System.Windows.Forms.Button();
-            this.grpSmartphone = new System.Windows.Forms.GroupBox();
-            this.lblImeiHint = new System.Windows.Forms.Label();
-            this.txtImei = new System.Windows.Forms.TextBox();
-            this.lblImei = new System.Windows.Forms.Label();
-            this.grpLaptop = new System.Windows.Forms.GroupBox();
-            this.nudRam = new System.Windows.Forms.NumericUpDown();
-            this.lblRam = new System.Windows.Forms.Label();
-            this.txtProcessor = new System.Windows.Forms.TextBox();
-            this.lblProcessor = new System.Windows.Forms.Label();
             this.chkWarranty = new System.Windows.Forms.CheckBox();
-            this.txtOs = new System.Windows.Forms.TextBox();
-            this.lblOs = new System.Windows.Forms.Label();
             this.txtSerial = new System.Windows.Forms.TextBox();
             this.lblSerial = new System.Windows.Forms.Label();
             this.txtModel = new System.Windows.Forms.TextBox();
@@ -70,15 +59,10 @@ namespace TeknikServisOtomasyonu.Forms
             this.colCustomer = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colBrand = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colModel = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colSerial = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colOs = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colWarranty = new System.Windows.Forms.DataGridViewCheckBoxColumn();
             this.errDevice = new System.Windows.Forms.ErrorProvider(this.components);
             this.tipDevice = new System.Windows.Forms.ToolTip(this.components);
             this.grpDevice.SuspendLayout();
-            this.grpSmartphone.SuspendLayout();
-            this.grpLaptop.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudRam)).BeginInit();
             this.grpType.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvDevices)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.errDevice)).BeginInit();
@@ -90,11 +74,7 @@ namespace TeknikServisOtomasyonu.Forms
             this.grpDevice.Controls.Add(this.btnDelete);
             this.grpDevice.Controls.Add(this.btnUpdate);
             this.grpDevice.Controls.Add(this.btnAdd);
-            this.grpDevice.Controls.Add(this.grpSmartphone);
-            this.grpDevice.Controls.Add(this.grpLaptop);
             this.grpDevice.Controls.Add(this.chkWarranty);
-            this.grpDevice.Controls.Add(this.txtOs);
-            this.grpDevice.Controls.Add(this.lblOs);
             this.grpDevice.Controls.Add(this.txtSerial);
             this.grpDevice.Controls.Add(this.lblSerial);
             this.grpDevice.Controls.Add(this.txtModel);
@@ -104,9 +84,10 @@ namespace TeknikServisOtomasyonu.Forms
             this.grpDevice.Controls.Add(this.grpType);
             this.grpDevice.Controls.Add(this.cmbCustomer);
             this.grpDevice.Controls.Add(this.lblCustomer);
-            this.grpDevice.Location = new System.Drawing.Point(16, 12);
+            this.grpDevice.Location = new System.Drawing.Point(24, 12);
+            this.grpDevice.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.grpDevice.Name = "grpDevice";
-            this.grpDevice.Size = new System.Drawing.Size(360, 462);
+            this.grpDevice.Size = new System.Drawing.Size(340, 362);
             this.grpDevice.TabIndex = 0;
             this.grpDevice.TabStop = false;
             this.grpDevice.Text = "Device Details";
@@ -152,7 +133,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.rdoLaptop.TabStop = true;
             this.rdoLaptop.Text = "Laptop";
             this.rdoLaptop.UseVisualStyleBackColor = true;
-            this.rdoLaptop.CheckedChanged += new System.EventHandler(this.rdoDeviceType_CheckedChanged);
             //
             // rdoSmartphone
             //
@@ -164,7 +144,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.rdoSmartphone.TabIndex = 1;
             this.rdoSmartphone.Text = "Smartphone";
             this.rdoSmartphone.UseVisualStyleBackColor = true;
-            this.rdoSmartphone.CheckedChanged += new System.EventHandler(this.rdoDeviceType_CheckedChanged);
             //
             // lblBrand
             //
@@ -214,136 +193,25 @@ namespace TeknikServisOtomasyonu.Forms
             this.txtSerial.Location = new System.Drawing.Point(16, 230);
             this.txtSerial.MaxLength = 50;
             this.txtSerial.Name = "txtSerial";
-            this.txtSerial.Size = new System.Drawing.Size(140, 25);
+            this.txtSerial.Size = new System.Drawing.Size(304, 25);
             this.txtSerial.TabIndex = 8;
-            //
-            // lblOs
-            //
-            this.lblOs.AutoSize = true;
-            this.lblOs.Location = new System.Drawing.Point(180, 210);
-            this.lblOs.Name = "lblOs";
-            this.lblOs.Size = new System.Drawing.Size(112, 17);
-            this.lblOs.TabIndex = 9;
-            this.lblOs.Text = "Operating System";
-            //
-            // txtOs
-            //
-            this.txtOs.Location = new System.Drawing.Point(180, 230);
-            this.txtOs.MaxLength = 50;
-            this.txtOs.Name = "txtOs";
-            this.txtOs.Size = new System.Drawing.Size(140, 25);
-            this.txtOs.TabIndex = 10;
             //
             // chkWarranty
             //
             this.chkWarranty.AutoSize = true;
             this.chkWarranty.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.chkWarranty.Location = new System.Drawing.Point(16, 266);
+            this.chkWarranty.Location = new System.Drawing.Point(16, 268);
             this.chkWarranty.Name = "chkWarranty";
             this.chkWarranty.Size = new System.Drawing.Size(118, 21);
             this.chkWarranty.TabIndex = 11;
             this.chkWarranty.Text = "Under warranty";
             this.chkWarranty.UseVisualStyleBackColor = true;
             //
-            // [BÖLÜM: Designer > Laptop'a özel alanlar (grpLaptop)]
-            //
-            this.grpLaptop.Controls.Add(this.nudRam);
-            this.grpLaptop.Controls.Add(this.lblRam);
-            this.grpLaptop.Controls.Add(this.txtProcessor);
-            this.grpLaptop.Controls.Add(this.lblProcessor);
-            this.grpLaptop.Location = new System.Drawing.Point(16, 298);
-            this.grpLaptop.Name = "grpLaptop";
-            this.grpLaptop.Size = new System.Drawing.Size(304, 98);
-            this.grpLaptop.TabIndex = 12;
-            this.grpLaptop.TabStop = false;
-            this.grpLaptop.Text = "Laptop Details";
-            //
-            // lblProcessor
-            //
-            this.lblProcessor.AutoSize = true;
-            this.lblProcessor.Location = new System.Drawing.Point(14, 26);
-            this.lblProcessor.Name = "lblProcessor";
-            this.lblProcessor.Size = new System.Drawing.Size(65, 17);
-            this.lblProcessor.TabIndex = 0;
-            this.lblProcessor.Text = "Processor";
-            //
-            // txtProcessor
-            //
-            this.txtProcessor.Location = new System.Drawing.Point(14, 48);
-            this.txtProcessor.MaxLength = 50;
-            this.txtProcessor.Name = "txtProcessor";
-            this.txtProcessor.PlaceholderText = "e.g. Intel i7-1255U";
-            this.txtProcessor.Size = new System.Drawing.Size(170, 25);
-            this.txtProcessor.TabIndex = 1;
-            //
-            // lblRam
-            //
-            this.lblRam.AutoSize = true;
-            this.lblRam.Location = new System.Drawing.Point(198, 26);
-            this.lblRam.Name = "lblRam";
-            this.lblRam.Size = new System.Drawing.Size(63, 17);
-            this.lblRam.TabIndex = 2;
-            this.lblRam.Text = "RAM (GB)";
-            //
-            // nudRam
-            //
-            this.nudRam.Increment = new decimal(new int[] { 4, 0, 0, 0 });
-            this.nudRam.Location = new System.Drawing.Point(198, 48);
-            this.nudRam.Maximum = new decimal(new int[] { 512, 0, 0, 0 });
-            this.nudRam.Name = "nudRam";
-            this.nudRam.Size = new System.Drawing.Size(90, 25);
-            this.nudRam.TabIndex = 3;
-            this.nudRam.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
-            this.nudRam.Value = new decimal(new int[] { 8, 0, 0, 0 });
-            //
-            // [BÖLÜM: Designer > Akıllı telefona özel alanlar (grpSmartphone)]
-            //
-            this.grpSmartphone.Controls.Add(this.lblImeiHint);
-            this.grpSmartphone.Controls.Add(this.txtImei);
-            this.grpSmartphone.Controls.Add(this.lblImei);
-            this.grpSmartphone.Location = new System.Drawing.Point(16, 298);
-            this.grpSmartphone.Name = "grpSmartphone";
-            this.grpSmartphone.Size = new System.Drawing.Size(304, 98);
-            this.grpSmartphone.TabIndex = 13;
-            this.grpSmartphone.TabStop = false;
-            this.grpSmartphone.Text = "Smartphone Details";
-            this.grpSmartphone.Visible = false;
-            //
-            // lblImei
-            //
-            this.lblImei.AutoSize = true;
-            this.lblImei.Location = new System.Drawing.Point(14, 26);
-            this.lblImei.Name = "lblImei";
-            this.lblImei.Size = new System.Drawing.Size(34, 17);
-            this.lblImei.TabIndex = 0;
-            this.lblImei.Text = "IMEI";
-            //
-            // txtImei
-            //
-            this.txtImei.Location = new System.Drawing.Point(14, 48);
-            this.txtImei.MaxLength = 15;
-            this.txtImei.Name = "txtImei";
-            this.txtImei.PlaceholderText = "15 digits";
-            this.txtImei.Size = new System.Drawing.Size(170, 25);
-            this.txtImei.TabIndex = 1;
-            this.txtImei.TextChanged += new System.EventHandler(this.txtImei_TextChanged);
-            //
-            // lblImeiHint
-            //
-            this.lblImeiHint.Font = new System.Drawing.Font("Segoe UI", 8.25F);
-            this.lblImeiHint.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            this.lblImeiHint.Location = new System.Drawing.Point(194, 44);
-            this.lblImeiHint.Name = "lblImeiHint";
-            this.lblImeiHint.Size = new System.Drawing.Size(100, 34);
-            this.lblImeiHint.TabIndex = 2;
-            this.lblImeiHint.Text = "Optional, Luhn checked";
-            this.lblImeiHint.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
             // [BÖLÜM: Designer > İşlem butonları]
             //
-            this.btnAdd.Location = new System.Drawing.Point(16, 410);
+            this.btnAdd.Location = new System.Drawing.Point(16, 306);
             this.btnAdd.Name = "btnAdd";
-            this.btnAdd.Size = new System.Drawing.Size(70, 36);
+            this.btnAdd.Size = new System.Drawing.Size(70, 38);
             this.btnAdd.TabIndex = 14;
             this.btnAdd.Text = "Add";
             this.btnAdd.UseVisualStyleBackColor = true;
@@ -351,9 +219,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnUpdate
             //
-            this.btnUpdate.Location = new System.Drawing.Point(91, 410);
+            this.btnUpdate.Location = new System.Drawing.Point(91, 306);
             this.btnUpdate.Name = "btnUpdate";
-            this.btnUpdate.Size = new System.Drawing.Size(80, 36);
+            this.btnUpdate.Size = new System.Drawing.Size(80, 38);
             this.btnUpdate.TabIndex = 15;
             this.btnUpdate.Text = "Update";
             this.btnUpdate.UseVisualStyleBackColor = true;
@@ -361,9 +229,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnDelete
             //
-            this.btnDelete.Location = new System.Drawing.Point(176, 410);
+            this.btnDelete.Location = new System.Drawing.Point(176, 306);
             this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(70, 36);
+            this.btnDelete.Size = new System.Drawing.Size(70, 38);
             this.btnDelete.TabIndex = 16;
             this.btnDelete.Text = "Delete";
             this.btnDelete.UseVisualStyleBackColor = true;
@@ -371,9 +239,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // btnClear
             //
-            this.btnClear.Location = new System.Drawing.Point(251, 410);
+            this.btnClear.Location = new System.Drawing.Point(251, 306);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(69, 36);
+            this.btnClear.Size = new System.Drawing.Size(69, 38);
             this.btnClear.TabIndex = 17;
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
@@ -382,7 +250,7 @@ namespace TeknikServisOtomasyonu.Forms
             // [BÖLÜM: Designer > Arama alanı ve kayıt sayısı]
             //
             this.lblSearch.AutoSize = true;
-            this.lblSearch.Location = new System.Drawing.Point(392, 18);
+            this.lblSearch.Location = new System.Drawing.Point(384, 18);
             this.lblSearch.Name = "lblSearch";
             this.lblSearch.Size = new System.Drawing.Size(48, 17);
             this.lblSearch.TabIndex = 1;
@@ -390,9 +258,9 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // txtSearch
             //
-            this.txtSearch.Location = new System.Drawing.Point(392, 40);
+            this.txtSearch.Location = new System.Drawing.Point(384, 40);
             this.txtSearch.Name = "txtSearch";
-            this.txtSearch.PlaceholderText = "Brand, model, serial, IMEI or customer...";
+            this.txtSearch.PlaceholderText = "Type, brand, model, serial or customer...";
             this.txtSearch.Size = new System.Drawing.Size(360, 25);
             this.txtSearch.TabIndex = 2;
             this.txtSearch.TextChanged += new System.EventHandler(this.txtSearch_TextChanged);
@@ -400,7 +268,6 @@ namespace TeknikServisOtomasyonu.Forms
             // lblCount
             //
             this.lblCount.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblCount.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblCount.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lblCount.Location = new System.Drawing.Point(764, 42);
             this.lblCount.Name = "lblCount";
@@ -417,12 +284,10 @@ namespace TeknikServisOtomasyonu.Forms
             this.colCustomer,
             this.colBrand,
             this.colModel,
-            this.colSerial,
-            this.colOs,
             this.colWarranty});
-            this.dgvDevices.Location = new System.Drawing.Point(392, 76);
+            this.dgvDevices.Location = new System.Drawing.Point(384, 76);
             this.dgvDevices.Name = "dgvDevices";
-            this.dgvDevices.Size = new System.Drawing.Size(652, 593);
+            this.dgvDevices.Size = new System.Drawing.Size(660, 593);
             this.dgvDevices.TabIndex = 4;
             this.dgvDevices.CellFormatting += new System.Windows.Forms.DataGridViewCellFormattingEventHandler(this.dgvDevices_CellFormatting);
             this.dgvDevices.SelectionChanged += new System.EventHandler(this.dgvDevices_SelectionChanged);
@@ -455,19 +320,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.colModel.HeaderText = "Model";
             this.colModel.Name = "colModel";
             //
-            // colSerial
-            //
-            this.colSerial.DataPropertyName = "SerialNumber";
-            this.colSerial.HeaderText = "Serial No";
-            this.colSerial.Name = "colSerial";
-            //
-            // colOs
-            //
-            this.colOs.DataPropertyName = "OsName";
-            this.colOs.FillWeight = 75F;
-            this.colOs.HeaderText = "OS";
-            this.colOs.Name = "colOs";
-            //
             // colWarranty
             //
             this.colWarranty.DataPropertyName = "UnderWarranty";
@@ -484,7 +336,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
+            this.BackColor = System.Drawing.Color.FromArgb(232, 237, 242);
             this.ClientSize = new System.Drawing.Size(1060, 685);
             this.Controls.Add(this.dgvDevices);
             this.Controls.Add(this.lblCount);
@@ -499,11 +351,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.Load += new System.EventHandler(this.DeviceForm_Load);
             this.grpDevice.ResumeLayout(false);
             this.grpDevice.PerformLayout();
-            this.grpSmartphone.ResumeLayout(false);
-            this.grpSmartphone.PerformLayout();
-            this.grpLaptop.ResumeLayout(false);
-            this.grpLaptop.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.nudRam)).EndInit();
             this.grpType.ResumeLayout(false);
             this.grpType.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvDevices)).EndInit();
@@ -527,18 +374,7 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.TextBox txtModel;
         private System.Windows.Forms.Label lblSerial;
         private System.Windows.Forms.TextBox txtSerial;
-        private System.Windows.Forms.Label lblOs;
-        private System.Windows.Forms.TextBox txtOs;
         private System.Windows.Forms.CheckBox chkWarranty;
-        private System.Windows.Forms.GroupBox grpLaptop;
-        private System.Windows.Forms.Label lblProcessor;
-        private System.Windows.Forms.TextBox txtProcessor;
-        private System.Windows.Forms.Label lblRam;
-        private System.Windows.Forms.NumericUpDown nudRam;
-        private System.Windows.Forms.GroupBox grpSmartphone;
-        private System.Windows.Forms.Label lblImei;
-        private System.Windows.Forms.TextBox txtImei;
-        private System.Windows.Forms.Label lblImeiHint;
         private System.Windows.Forms.Button btnAdd;
         private System.Windows.Forms.Button btnUpdate;
         private System.Windows.Forms.Button btnDelete;
@@ -551,8 +387,6 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.DataGridViewTextBoxColumn colCustomer;
         private System.Windows.Forms.DataGridViewTextBoxColumn colBrand;
         private System.Windows.Forms.DataGridViewTextBoxColumn colModel;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colSerial;
-        private System.Windows.Forms.DataGridViewTextBoxColumn colOs;
         private System.Windows.Forms.DataGridViewCheckBoxColumn colWarranty;
         private System.Windows.Forms.ErrorProvider errDevice;
         private System.Windows.Forms.ToolTip tipDevice;

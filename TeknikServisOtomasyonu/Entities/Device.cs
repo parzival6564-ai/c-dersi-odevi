@@ -1,21 +1,34 @@
 // [DOSYA: Device.cs] [KATMAN: Entities]
-// [AÇIKLAMA: Tüm cihaz türlerinin soyut (abstract) temel sınıfı - Laptop ve Smartphone bundan türer]
+// [AÇIKLAMA: Müşteriye ait bir cihazı (Laptop veya Smartphone) temsil eden varlık sınıfı]
 
 namespace TeknikServisOtomasyonu.Entities
 {
     // [BÖLÜM: Entities > Device]
-    // [AMAÇ: Devices tablosunun (TPH) ortak alanlarını tanımlar; doğrudan örneklenemez]
-    // [İÇERİK: Polimorfizm için abstract GetDeviceType() ve virtual GetSummary(); ToString() özeti döndürür]
-    public abstract class Device : BaseEntity
+    // [AMAÇ: Devices tablosunun nesne karşılığı; BaseEntity'den kalıtımla Id ve CreatedAt alır]
+    // [İÇERİK: Müşteri Id, cihaz türü (düz metin: 'Laptop' / 'Smartphone'), marka, model, seri no, garanti;
+    //          ToString() override edilerek ComboBox'ta okunabilir özet gösterilir]
+    public class Device : BaseEntity
     {
-        // [BÖLÜM: Device > Kapsüllenmiş alanlar]
-        // [AMAÇ: Marka/model boş atanmasını engeller]
+        // [BÖLÜM: Entities > Device > Sabit türler]
+        // [AMAÇ: İzin verilen cihaz türlerini tek yerde tutar]
+        // [İÇERİK: Formdaki RadioButton'lar ve ValidationHelper bu sabitleri kullanır; veritabanında CHECK kısıtı ile eşleşir]
+        public const string TypeLaptop = "Laptop";
+
+        // [BÖLÜM: Entities > Device > TypeSmartphone]
+        // [AMAÇ: Akıllı telefon türünün metin değeri]
+        // [İÇERİK: Devices.DeviceType sütununa aynen yazılır]
+        public const string TypeSmartphone = "Smartphone";
+
+        // [BÖLÜM: Entities > Device > Kapsüllenmiş alanlar]
+        // [AMAÇ: Marka/model boş atanmasını ve negatif müşteri Id'sini engeller]
+        // [İÇERİK: Değerler property set bloklarında denetlenir (kapsülleme)]
         private string _brand = string.Empty;
         private string _model = string.Empty;
         private int _customerId;
 
-        // [BÖLÜM: Device > CustomerId]
-        // [AMAÇ: Cihazın sahibi olan müşterinin Id'si; pozitif olmalı]
+        // [BÖLÜM: Entities > Device > CustomerId]
+        // [AMAÇ: Cihazın sahibi olan müşterinin Id'si]
+        // [İÇERİK: Negatif değer atanırsa ArgumentException fırlatılır]
         public int CustomerId
         {
             get => _customerId;
@@ -27,8 +40,14 @@ namespace TeknikServisOtomasyonu.Entities
             }
         }
 
-        // [BÖLÜM: Device > Brand]
+        // [BÖLÜM: Entities > Device > DeviceType]
+        // [AMAÇ: Cihaz türü ('Laptop' veya 'Smartphone')]
+        // [İÇERİK: Düz metin alan; geçerlilik ValidationHelper ve veritabanı CHECK kısıtı ile denetlenir]
+        public string DeviceType { get; set; } = TypeLaptop;
+
+        // [BÖLÜM: Entities > Device > Brand]
         // [AMAÇ: Cihaz markası; boş olamaz]
+        // [İÇERİK: Kenar boşlukları kırpılarak saklanır]
         public string Brand
         {
             get => _brand;
@@ -40,8 +59,9 @@ namespace TeknikServisOtomasyonu.Entities
             }
         }
 
-        // [BÖLÜM: Device > Model]
+        // [BÖLÜM: Entities > Device > Model]
         // [AMAÇ: Cihaz modeli; boş olamaz]
+        // [İÇERİK: Kenar boşlukları kırpılarak saklanır]
         public string Model
         {
             get => _model;
@@ -53,38 +73,24 @@ namespace TeknikServisOtomasyonu.Entities
             }
         }
 
-        // [BÖLÜM: Device > Ortak özellikler]
-        // [AMAÇ: Seri no, garanti durumu ve işletim sistemi]
+        // [BÖLÜM: Entities > Device > SerialNumber]
+        // [AMAÇ: Cihazın seri numarası (isteğe bağlı)]
+        // [İÇERİK: Boş bırakılırsa veritabanına NULL yazılır]
         public string? SerialNumber { get; set; }
 
         // [BÖLÜM: Entities > Device > UnderWarranty]
         // [AMAÇ: Cihazın garanti kapsamında olup olmadığı]
-        // [İÇERİK: Veritabanında 0/1 INTEGER olarak saklanır; fiş ekranında bilgi olarak gösterilir]
+        // [İÇERİK: Veritabanında 0/1 INTEGER olarak saklanır; formda CheckBox ile seçilir]
         public bool UnderWarranty { get; set; }
 
-        // [BÖLÜM: Entities > Device > OsName]
-        // [AMAÇ: Cihazın işletim sistemi (Windows, Android, iOS vb.)]
-        // [İÇERİK: İsteğe bağlı; Laptop ve Smartphone'da ortak alan olarak tabanda tutulur]
-        public string? OsName { get; set; }
-
-        // [BÖLÜM: Device > Görüntüleme alanı]
-        // [AMAÇ: Yalnızca listelemede kullanılır; Repository JOIN ile doldurur, veritabanına yazılmaz]
+        // [BÖLÜM: Entities > Device > CustomerName]
+        // [AMAÇ: Listelemede müşteri adını göstermek]
+        // [İÇERİK: Veritabanı sütunu değil; DeviceRepository JOIN ile doldurur]
         public string CustomerName { get; set; } = string.Empty;
 
-        // [BÖLÜM: Device > GetDeviceType (abstract)]
-        // [AMAÇ: Alt sınıfın türünü döndürür ('Laptop' / 'Smartphone'); TPH DeviceType sütununa yazılır]
-        public abstract string GetDeviceType();
-
-        // [BÖLÜM: Device > DeviceType]
-        // [AMAÇ: DataGridView'de sütun olarak gösterilebilmesi için GetDeviceType() sarmalayıcısı]
-        public string DeviceType => GetDeviceType();
-
-        // [BÖLÜM: Device > GetSummary (virtual)]
-        // [AMAÇ: Cihazın kısa özetini döndürür; alt sınıflar türe özel bilgi ekleyerek override eder]
-        public virtual string GetSummary() => $"[{GetDeviceType()}] {Brand} {Model}";
-
-        // [BÖLÜM: Device > ToString]
-        // [AMAÇ: ComboBox'ta cihaz özeti gösterimi (polimorfik GetSummary çağrısı)]
-        public override string ToString() => GetSummary();
+        // [BÖLÜM: Entities > Device > ToString (override - polimorfizm)]
+        // [AMAÇ: object.ToString() metodunu ezerek cihazın okunabilir özetini döndürür]
+        // [İÇERİK: ComboBox bir Device nesnesini listelerken otomatik bu metodu çağırır → "[Laptop] Lenovo ThinkPad T14"]
+        public override string ToString() => $"[{DeviceType}] {Brand} {Model}";
     }
 }

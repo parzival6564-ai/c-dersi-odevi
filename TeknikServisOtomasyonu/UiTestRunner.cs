@@ -1,4 +1,4 @@
-// [DOSYA: UiTestRunner.cs] [KATMAN: Uygulama Girişi (Test)]
+﻿// [DOSYA: UiTestRunner.cs] [KATMAN: Uygulama Girişi (Test)]
 // [AÇIKLAMA: '--uitest' argümanıyla çalışan otomatik arayüz duman testi - her rol için tüm formları açar ve PNG'ye çizer]
 
 using System.Runtime.InteropServices;
@@ -66,16 +66,15 @@ namespace TeknikServisOtomasyonu
                 Capture(role, "TicketManagementForm", new TicketManagementForm());
                 Capture(role, "TicketManagementForm_selected", new TicketManagementForm(), form =>
                 {
+                    // [AMAÇ: Tamirde (InRepair) olan bir fiş seçilir → durum ComboBox'ında 2 seçenek görünür]
                     var tickets = new TicketManager().GetTicketsForCurrentUser();
-                    var target = tickets.OrderByDescending(t => t.UsedParts.Count + (t.PartsTotalFromDb > 0 ? 1 : 0)).ThenByDescending(t => t.Id).FirstOrDefault();
+                    var target = tickets.FirstOrDefault(t => t.Status == Entities.TicketStatus.InRepair) ?? tickets.FirstOrDefault();
                     if (target != null)
                         ((TicketManagementForm)form).SelectTicket(target.Id);
                 });
-                Capture(role, "PartsForm", new PartsForm());
                 Capture(role, "UserManagementForm", new UserManagementForm());
                 Capture(role, "ReportsForm", new ReportsForm());
                 Capture(role, "ReportsForm_revenue", new ReportsForm(), form => ClickRadio(form, "rdoRevenue"));
-                Capture(role, "ReportsForm_technician", new ReportsForm(), form => ClickRadio(form, "rdoTechnician"));
                 Capture(role, "ReportsForm_status", new ReportsForm(), form => ClickRadio(form, "rdoStatus"));
                 Capture(role, "ChangePasswordForm", new ChangePasswordForm());
                 Capture(role, "AboutForm", new AboutForm());

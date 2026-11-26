@@ -1,201 +1,111 @@
 # 01 — Veritabanı Tasarımı
 
-- **Motor:** SQLite (tek dosya: `teknikservis.db`, exe'nin yanında)
-- **Erişim:** ADO.NET (`Microsoft.Data.Sqlite`), ORM yok; tüm sorgular parametreli
-- **Betikler:** `TeknikServisOtomasyonu/Database/schema.sql` (şema), `Database/seed.sql` (örnek veri)
-- **Oluşturan sınıf:** `DataAccess/DatabaseInitializer.cs`
+Uygulama **SQLite** kullanır; dosya (`teknikservis.db`) ilk açılışta çıktı klasöründe kendiliğinden oluşur. ORM yoktur: tüm erişim **ADO.NET + parametreli SQL** ile `DataAccess` katmanındaki repository sınıflarından yapılır.
 
-## ER Diyagramı
+- Şema: `TeknikServisOtomasyonu/Database/schema.sql`
+- Örnek veri: `TeknikServisOtomasyonu/Database/seed.sql` (kullanıcılar C# tarafında PBKDF2 ile hash'lenerek eklenir)
+- Oluşturma: `DataAccess/DatabaseInitializer.cs` → schema + kullanıcılar + seed **tek transaction** içinde
+
+## ER Diyagramı (4 tablo)
 
 ```mermaid
 erDiagram
-    Users ||--o{ ServiceTickets : "atanır (TechnicianId, SET NULL)"
-    Customers ||--o{ Devices : "sahibi (CustomerId, RESTRICT)"
-    Devices ||--o{ ServiceTickets : "servise gelir (DeviceId, RESTRICT)"
-    ServiceTickets ||--o{ UsedParts : "içerir (TicketId, CASCADE)"
-    Parts ||--o{ UsedParts : "kullanılır (PartId, RESTRICT)"
+    Users ||--o{ ServiceTickets : "assigned to (TechnicianId, SET NULL)"
+    Customers ||--o{ Devices : "owns (RESTRICT)"
+    Devices ||--o{ ServiceTickets : "has (RESTRICT)"
 
     Users {
         INTEGER Id PK
-        TEXT Username UK "NOCASE"
-        TEXT PasswordHash
+        TEXT Username UK "COLLATE NOCASE"
+        TEXT PasswordHash "PBKDF2 Base64"
         TEXT Salt
         TEXT FullName
         TEXT Role "Admin | Technician"
-        INTEGER IsActive "0 | 1"
         TEXT CreatedAt
     }
     Customers {
         INTEGER Id PK
         TEXT FullName
         TEXT Phone
-        TEXT Email "NULL olabilir"
-        TEXT Address "NULL olabilir"
+        TEXT Email "nullable"
+        TEXT Address "nullable"
         TEXT CreatedAt
     }
     Devices {
         INTEGER Id PK
         INTEGER CustomerId FK
-        TEXT DeviceType "Laptop | Smartphone (TPH ayırıcı)"
+        TEXT DeviceType "Laptop | Smartphone"
         TEXT Brand
         TEXT Model
-        TEXT SerialNumber
-        INTEGER UnderWarranty "0 | 1"
-        TEXT Processor "yalnız Laptop"
-        INTEGER RamGb "yalnız Laptop, > 0"
-        TEXT Imei "yalnız Smartphone"
-        TEXT OsName
+        TEXT SerialNumber "nullable"
+        INTEGER UnderWarranty "0/1"
         TEXT CreatedAt
     }
     ServiceTickets {
         INTEGER Id PK
         INTEGER DeviceId FK
-        INTEGER TechnicianId FK "NULL = atanmamış"
+        INTEGER TechnicianId FK "nullable"
         TEXT ProblemDescription
-        TEXT Diagnosis
-        TEXT Status "7 durum"
-        TEXT Priority "Low | Normal | High | Urgent"
-        REAL LaborCost ">= 0"
+        TEXT Status "Received | InRepair | Completed | Delivered"
+        REAL LaborCost "Price (₺), >= 0"
         TEXT ReceivedDate
-        TEXT EstimatedDate
-        TEXT CompletedDate
-        TEXT CreatedAt
-    }
-    Parts {
-        INTEGER Id PK
-        TEXT Name
-        TEXT PartCode UK "NOCASE"
-        INTEGER StockQuantity ">= 0"
-        INTEGER MinStock ">= 0"
-        REAL UnitPrice ">= 0"
-        TEXT CreatedAt
-    }
-    UsedParts {
-        INTEGER Id PK
-        INTEGER TicketId FK
-        INTEGER PartId FK
-        INTEGER Quantity "> 0"
-        REAL UnitPrice "kullanım anındaki fiyat"
+        TEXT CompletedDate "nullable"
         TEXT CreatedAt
     }
 ```
-
-**İlişki özeti:** Bir müşterinin çok cihazı, bir cihazın çok servis fişi olur. Bir teknisyene çok fiş atanır. `UsedParts`, fiş ile parça arasındaki **çoka-çok** ilişkinin ara tablosudur (ek olarak adet ve birim fiyat taşır).
 
 ## Tablolar
 
-### Users — sisteme giriş yapan kullanıcılar
-| Sütun | Açıklama |
-|---|---|
-| `Id` | PK, AUTOINCREMENT |
-| `Username` | `UNIQUE COLLATE NOCASE` → "Admin" ile "admin" aynı kabul edilir |
-| `PasswordHash`, `Salt` | PBKDF2-SHA256 (100.000 iterasyon) hash'i ve 16 byte rastgele salt, Base64. **Düz şifre yok.** |
-| `FullName` | Ad soyad (fiş/raporlarda teknisyen adı) |
-| `Role` | `CHECK (Role IN ('Admin','Technician'))` |
-| `IsActive` | `CHECK (IsActive IN (0,1))`; pasif kullanıcı giriş yapamaz |
-
-### Customers — servise cihaz getiren müşteriler
-`FullName`, `Phone` zorunlu; `Email`, `Address` isteğe bağlı. Telefon iş katmanında normalize edilir (`ValidationHelper.NormalizePhone`).
-
-### Devices — müşteri cihazları (TPH)
-Ortak sütunlar: `Brand`, `Model`, `SerialNumber`, `UnderWarranty`, `OsName`. Türe özel: `Processor`, `RamGb` (Laptop), `Imei` (Smartphone). `DeviceType` sütunu `CHECK` ile iki değerle sınırlıdır.
-
-### ServiceTickets — servis / arıza fişleri
-| Sütun | Açıklama |
-|---|---|
-| `DeviceId` | FK → Devices, zorunlu |
-| `TechnicianId` | FK → Users, NULL olabilir (henüz atanmamış) |
-| `Status` | `CHECK`: Received, Diagnosing, WaitingForParts, InRepair, Completed, Delivered, Cancelled; varsayılan `Received` |
-| `Priority` | `CHECK`: Low, Normal, High, Urgent; varsayılan `Normal` |
-| `LaborCost` | İşçilik, `CHECK (LaborCost >= 0)` |
-| `ReceivedDate` / `EstimatedDate` / `CompletedDate` | Kabul / tahmini teslim / tamamlanma. `CompletedDate`, durum Completed/Delivered olunca repository tarafından doldurulur |
-
-### Parts — yedek parça stok kartları
-`PartCode` benzersiz; `StockQuantity >= 0` (stok negatife düşemez); `MinStock` kritik seviye (`StockQuantity <= MinStock` → düşük stok uyarısı, `PartRepository.GetLowStock`).
-
-### UsedParts — fişte kullanılan parçalar
-`Quantity > 0`; `UnitPrice` **kullanım anındaki fiyatı** saklar — parça fiyatı sonradan değişse bile eski fişlerin tutarı bozulmaz.
-
-## Kısıtlar
-
-### Yabancı anahtar silme davranışları (ve neden)
-SQLite'ta FK kontrolü varsayılan kapalıdır; `DbConnectionHelper.CreateConnection()` her bağlantıda `PRAGMA foreign_keys = ON;` çalıştırır (bağlantı cümlesinde de `ForeignKeys = true`).
-
-| İlişki | Davranış | Neden |
+| Tablo | Amaç | Önemli kısıtlar |
 |---|---|---|
-| Customers → Devices | `RESTRICT` | Cihazı olan müşteri silinirse servis geçmişi kaybolur. İş katmanı önce `CustomerRepository.HasDevices` ile anlaşılır mesaj verir. |
-| Devices → ServiceTickets | `RESTRICT` | Fişi olan cihaz silinemez (`DeviceRepository.HasTickets`). |
-| Users → ServiceTickets | `SET NULL` | Teknisyen silinse de fiş kaybolmamalı; fiş "atanmamış" duruma düşer. |
-| ServiceTickets → UsedParts | `CASCADE` | Parça satırları fişe aittir, fiş olmadan anlamı yoktur. Silmeden önce stok iadesi yapılır (aşağıda). |
-| Parts → UsedParts | `RESTRICT` | Bir fişte kullanılmış parça silinirse fiş tutarı/geçmişi bozulur. |
+| **Users** | Giriş yapan kullanıcılar | `Username UNIQUE COLLATE NOCASE`, `Role CHECK IN ('Admin','Technician')`; şifre **asla düz metin değil** (hash + salt) |
+| **Customers** | Servise cihaz getiren müşteriler | `FullName`, `Phone` NOT NULL; telefon biçimi iş katmanında doğrulanıp `05XXXXXXXXX` olarak saklanır |
+| **Devices** | Müşteri cihazları | `DeviceType CHECK IN ('Laptop','Smartphone')` (düz metin), `UnderWarranty CHECK IN (0,1)`, `FK CustomerId → Customers ON DELETE RESTRICT` |
+| **ServiceTickets** | Servis/arıza fişleri | `Status CHECK` (4 değer), `LaborCost >= 0`, `FK DeviceId → Devices RESTRICT`, `FK TechnicianId → Users SET NULL` |
 
-### CHECK ve UNIQUE
-- `UNIQUE`: `Users.Username`, `Parts.PartCode` (ikisi de `COLLATE NOCASE`)
-- `CHECK`: rol, aktiflik, cihaz türü, garanti (0/1), `RamGb > 0`, durum, öncelik, `LaborCost >= 0`, `StockQuantity >= 0`, `MinStock >= 0`, `UnitPrice >= 0`, `Quantity > 0`
-- Kısıt ihlali (SQLite hata kodu 19) `DbConnectionHelper.IsConstraintViolation` ile tanınır ve anlaşılır `DataAccessException` mesajına çevrilir.
-- **Çift savunma:** Aynı kurallar `ValidationHelper` + entity setter'larında da var; veritabanı son güvenlik ağıdır.
+### Silme kararları
+- **Customers → Devices: RESTRICT** — cihazı olan müşteri silinemez (servis geçmişi korunur).
+- **Devices → ServiceTickets: RESTRICT** — fişi olan cihaz silinemez.
+- **Users → ServiceTickets: SET NULL** — teknisyen silinirse fişler kaybolmaz, "atanmamış" kalır.
 
-### İndeksler
-Arama/JOIN/filtre sütunlarında: `Customers(FullName)`, `Devices(CustomerId)`, `Devices(SerialNumber)`, `ServiceTickets(DeviceId | TechnicianId | Status | ReceivedDate)`, `UsedParts(TicketId | PartId)`.
+İş katmanı bu kuralları silmeden **önce** kontrol eder (örn. `DeviceRepository.HasTickets`) ve kullanıcıya anlaşılır İngilizce mesaj gösterir; veritabanı kısıtı ise son güvenlik ağıdır.
 
-### Veri tipleri
-- Tarihler `TEXT`, ISO-8601 `yyyy-MM-dd HH:mm:ss` (`DbConnectionHelper.DateFormat`, InvariantCulture) → metin olarak da doğru sıralanır, `julianday()` ile gün farkı hesaplanabilir.
-- Para `REAL` saklanır; C# tarafında `decimal`e çevrilir ve 2 haneye yuvarlanır (`ToDbMoney`, `GetMoney`).
-
-## Tek Tablo Kalıtımı (TPH) — Devices
-
-C# tarafında `Device` **abstract** sınıftır; `Laptop` ve `Smartphone` ondan türer. Veritabanında ayrı tablolar yerine **tek `Devices` tablosu** + ayırıcı sütun `DeviceType` kullanılır.
+## Fiş Durum Akışı
 
 ```mermaid
-flowchart LR
-    R[(Devices satırı)] -->|DeviceType = 'Laptop'| L[new Laptop: Processor, RamGb]
-    R -->|DeviceType = 'Smartphone'| S[new Smartphone: Imei]
-    L --> D[Device referansı olarak döner]
-    S --> D
+stateDiagram-v2
+    [*] --> Received : ticket created
+    Received --> InRepair
+    InRepair --> Completed : CompletedDate set
+    Completed --> Delivered
+    Delivered --> [*]
 ```
 
-- **Okuma:** `DeviceRepository` (Map metodu) `DeviceType` değerine göre `switch` ile `new Laptop {…}` veya `new Smartphone {…}` üretir.
-- **Yazma:** `DeviceType` sütununa `entity.GetDeviceType()` yazılır (polimorfik çağrı); diğer türün sütunları NULL kalır.
-- **Neden TPH?** Yalnız 2 tür var ve alanların çoğu ortak; JOIN gerektirmez, sorgular basit kalır. Bedeli: türe özel sütunlar NULL olabilir (NOT NULL konamaz) — bu kural iş katmanındaki doğrulamaya bırakılır.
+- Kural (`TicketManager.CanTransition`): yalnız **bir adım ileri** — `(int)yeni == (int)eski + 1`. Geri dönüş ve adım atlama yoktur.
+- Arayüzde durum ComboBox'ı yalnız **mevcut durum + bir sonraki adımı** listeler (`TicketManager.GetSelectableStatuses`).
+- **Delivered** son durumdur; fiş artık düzenlenemez.
 
-## Transaction'lar
+## Gelir Hesabı
+- Gelir = `Status IN ('Completed','Delivered')` olan fişlerin `SUM(LaborCost)` değeri, tarih filtresi `CompletedDate` üzerinden.
+- Dashboard: Revenue This Month (bu ayın 1'inden itibaren) ve Total Revenue (tüm zamanlar) — `ReportRepository.GetDashboardStats`.
+- Rapor: Revenue by Month — `strftime('%Y','%m')` ile aylara gruplanır, geliri olmayan aylar 0 ile doldurulur.
 
-### 1) Fişe parça ekleme + stok düşümü — `UsedPartRepository.AddWithStockDecrease`
+## Veri Tipleri
+- **Tarihler** ISO-8601 metin (`yyyy-MM-dd HH:mm:ss`) — SQLite'ta karşılaştırma/sıralama doğru çalışır.
+- **Para** `REAL` saklanır, C# tarafında `decimal`'e çevrilir ve 2 haneye yuvarlanır (`DbConnectionHelper.ToDbMoney / GetMoney`).
+- **Enum'lar** (Role, Status) metin olarak saklanır; okunurken `Enum.TryParse` ile çevrilir.
 
-```mermaid
-sequenceDiagram
-    participant F as TicketManagementForm
-    participant M as TicketManager.AddUsedPart
-    participant R as UsedPartRepository
-    participant DB as SQLite
-    F->>M: AddUsedPart(ticketId, partId, qty)
-    M->>M: Oturum, adet > 0, fiş değiştirilebilir mi?
-    M->>M: Stok ön kontrolü (yetersizse "available: n" mesajı)
-    M->>R: AddWithStockDecrease(usedPart)
-    R->>DB: BEGIN TRANSACTION
-    R->>DB: SELECT StockQuantity, UnitPrice
-    R->>DB: UPDATE Parts SET StockQuantity = StockQuantity - @qty WHERE Id=@partId AND StockQuantity >= @qty
-    alt 0 satır etkilendi (stok yetmedi)
-        R->>DB: ROLLBACK
-        R-->>M: InvalidOperationException → BusinessException
-    else
-        R->>DB: INSERT INTO UsedParts ... ; SELECT last_insert_rowid()
-        R->>DB: COMMIT
-    end
-```
-
-- Stok düşümü ile satır ekleme **ya ikisi birden olur ya hiçbiri** (atomiklik).
-- `WHERE … AND StockQuantity >= @qty` koşulu, iki kullanıcı aynı anda son parçayı alırsa negatif stoğu engeller; ayrıca `CHECK (StockQuantity >= 0)` son savunmadır.
-
-### 2) Diğer transaction'lar
-| Metot | Ne yapar? |
+## Transaction Kullanımı
+| Yer | Neden? |
 |---|---|
-| `UsedPartRepository.DeleteWithStockRestore` | Parça satırını siler + adedi stoğa iade eder |
-| `UsedPartRepository.Update` | Adet farkı kadar stok düşer/iade eder |
-| `TicketRepository.Delete` | Fişteki tüm parçaları stoğa iade eder, sonra fişi siler (UsedParts CASCADE ile silinir) |
-| `DatabaseInitializer.Initialize` | Şema + kullanıcılar + seed tek transaction; hata olursa yarım veritabanı kalmaz |
+| `DatabaseInitializer.Initialize` | Şema + kullanıcılar + seed ya tamamen kurulur ya hiç kurulmaz |
+| `TicketRepository.Delete` | Silme transaction içinde; tam 1 satır silinirse `Commit`, aksi halde veya hata olursa `Rollback` |
 
-## Seed Verisi (`seed.sql` + `DatabaseInitializer.DefaultUsers`)
-- 3 kullanıcı: `admin` (Id 1), `tech` (Id 2), `ayse` (Id 3) — şifreler kodda PBKDF2 ile hash'lenir (SQL içinde hesaplanamaz).
-- 5 müşteri, 7 cihaz, 9 parça (bazıları bilerek düşük stoklu: RAM DDR4 8GB = 2/5, iPhone 13 Battery = 1/3, HP Pavilion klavye = 0/2).
-- 10 fiş: tüm durumlara dağılmış, son ~6 aya yayılmış (aylık gelir grafiği dolu görünsün diye); 9 kullanılan parça satırı.
+## İndeksler
+`Customers(FullName)`, `Devices(CustomerId)`, `ServiceTickets(DeviceId, TechnicianId, Status, ReceivedDate)` — arama, JOIN ve rapor filtreleri için.
+
+## Seed Verisi
+- 3 kullanıcı: admin/admin123 (Admin), tech/tech123 (Murat Arslan), ayse/ayse123 (Ayşe Koç)
+- 5 müşteri, 7 cihaz (4 Laptop, 3 Smartphone)
+- 10 fiş, son ~6 aya yayılmış: 5 Delivered, 2 Completed, 2 InRepair, 1 Received; gerçekçi fiyatlar (₺550 – ₺3.900)
+- Tarihler `strftime('now', '-N days')` ile göreli hesaplanır; böylece demo her gün anlamlı "bu ay" verisi gösterir.

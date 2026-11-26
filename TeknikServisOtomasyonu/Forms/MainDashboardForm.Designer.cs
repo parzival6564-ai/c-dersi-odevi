@@ -1,5 +1,5 @@
 // [DOSYA: MainDashboardForm.Designer.cs] [KATMAN: Forms (Arayüz)]
-// [AÇIKLAMA: Ana panelin Designer kodu - menü, yan menü, başlık, durum çubuğu, içerik alanı ve gösterge paneli (dashboard)]
+// [AÇIKLAMA: Ana panelin Designer kodu - menü, yan menü, başlık, durum çubuğu, içerik alanı ve gösterge paneli (KPI kartları + son fişler)]
 
 #nullable disable
 
@@ -10,12 +10,14 @@ namespace TeknikServisOtomasyonu.Forms
     // [İÇERİK: Kontrol alanları, Dispose ve InitializeComponent; olay/iş mantığı MainDashboardForm.cs dosyasındadır]
     partial class MainDashboardForm
     {
-        // [BÖLÜM: Designer > Bileşen kabı]
+        // [BÖLÜM: Forms > MainDashboardForm (Designer) > Bileşen kabı]
         // [AMAÇ: Timer ve ToolTip bileşenlerinin yaşam döngüsünü yönetir]
+        // [İÇERİK: Dispose sırasında birlikte serbest bırakılır]
         private System.ComponentModel.IContainer components = null;
 
-        // [BÖLÜM: Designer > Dispose]
+        // [BÖLÜM: Forms > MainDashboardForm (Designer) > Dispose]
         // [AMAÇ: Form kapanırken bileşenleri serbest bırakır]
+        // [İÇERİK: components kabı ve taban sınıf Dispose]
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -27,12 +29,11 @@ namespace TeknikServisOtomasyonu.Forms
 
         #region Windows Form Designer generated code
 
-        // [BÖLÜM: Designer > InitializeComponent]
-        // [AMAÇ: Formdaki tüm kontrolleri oluşturur, konum/boyut/stil ve olay bağlantılarını ayarlar]
-        // [İÇERİK: Kurucuda (constructor) ilk iş çağrılır; Designer yeniden ürettiğinde bu bölgenin içi değişebilir]
+        // [BÖLÜM: Forms > MainDashboardForm (Designer) > InitializeComponent]
+        // [AMAÇ: Formdaki tüm kontrolleri oluşturur, konum/boyut/font ve olay bağlantılarını ayarlar]
+        // [İÇERİK: Yalnız Designer'ın serileştirebildiği düz kod; tema renkleri kurucuda ApplyTheme ile uygulanır]
         private void InitializeComponent()
         {
-            // [BÖLÜM: Designer > Kontrol nesnelerinin oluşturulması ve SuspendLayout]
             this.components = new System.ComponentModel.Container();
             this.mnuMain = new System.Windows.Forms.MenuStrip();
             this.mnuFile = new System.Windows.Forms.ToolStripMenuItem();
@@ -45,7 +46,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.mnuCustomers = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuDevices = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuTickets = new System.Windows.Forms.ToolStripMenuItem();
-            this.mnuParts = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuUsers = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuReports = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuHelp = new System.Windows.Forms.ToolStripMenuItem();
@@ -61,7 +61,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.btnNavLogout = new System.Windows.Forms.Button();
             this.btnNavReports = new System.Windows.Forms.Button();
             this.btnNavUsers = new System.Windows.Forms.Button();
-            this.btnNavParts = new System.Windows.Forms.Button();
             this.btnNavTickets = new System.Windows.Forms.Button();
             this.btnNavDevices = new System.Windows.Forms.Button();
             this.btnNavCustomers = new System.Windows.Forms.Button();
@@ -69,7 +68,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.lblBrandSub = new System.Windows.Forms.Label();
             this.lblBrand = new System.Windows.Forms.Label();
             this.pnlHeader = new System.Windows.Forms.Panel();
-            this.pnlHeaderLine = new System.Windows.Forms.Panel();
             this.lblUserInfo = new System.Windows.Forms.Label();
             this.lblPageSubtitle = new System.Windows.Forms.Label();
             this.lblPageTitle = new System.Windows.Forms.Label();
@@ -81,18 +79,9 @@ namespace TeknikServisOtomasyonu.Forms
             this.colRecentDate = new System.Windows.Forms.ColumnHeader();
             this.colRecentCustomer = new System.Windows.Forms.ColumnHeader();
             this.colRecentDevice = new System.Windows.Forms.ColumnHeader();
-            this.colRecentTechnician = new System.Windows.Forms.ColumnHeader();
             this.colRecentStatus = new System.Windows.Forms.ColumnHeader();
-            this.colRecentPriority = new System.Windows.Forms.ColumnHeader();
             this.colRecentTotal = new System.Windows.Forms.ColumnHeader();
             this.lblRecentTitle = new System.Windows.Forms.Label();
-            this.pnlRevenueChart = new System.Windows.Forms.Panel();
-            this.fpRevenue = new ScottPlot.WinForms.FormsPlot();
-            this.lblRevenueChartTitle = new System.Windows.Forms.Label();
-            this.pnlStatusChart = new System.Windows.Forms.Panel();
-            this.fpStatus = new ScottPlot.WinForms.FormsPlot();
-            this.lblStatusChartTitle = new System.Windows.Forms.Label();
-            this.lblLowStock = new System.Windows.Forms.Label();
             this.flpKpi = new System.Windows.Forms.FlowLayoutPanel();
             this.tmrClock = new System.Windows.Forms.Timer(this.components);
             this.tipMain = new System.Windows.Forms.ToolTip(this.components);
@@ -103,8 +92,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.pnlContent.SuspendLayout();
             this.pnlHome.SuspendLayout();
             this.pnlRecent.SuspendLayout();
-            this.pnlRevenueChart.SuspendLayout();
-            this.pnlStatusChart.SuspendLayout();
             this.SuspendLayout();
             //
             // [BÖLÜM: Designer > Üst menü (MenuStrip: File / Modules / Help)]
@@ -151,7 +138,6 @@ namespace TeknikServisOtomasyonu.Forms
             // mnuExit
             //
             this.mnuExit.Name = "mnuExit";
-            this.mnuExit.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Alt | System.Windows.Forms.Keys.F4)));
             this.mnuExit.Size = new System.Drawing.Size(180, 22);
             this.mnuExit.Text = "E&xit";
             this.mnuExit.Click += new System.EventHandler(this.mnuExit_Click);
@@ -163,7 +149,6 @@ namespace TeknikServisOtomasyonu.Forms
             this.mnuCustomers,
             this.mnuDevices,
             this.mnuTickets,
-            this.mnuParts,
             this.mnuUsers,
             this.mnuReports});
             this.mnuModules.Name = "mnuModules";
@@ -173,56 +158,42 @@ namespace TeknikServisOtomasyonu.Forms
             // mnuDashboard
             //
             this.mnuDashboard.Name = "mnuDashboard";
-            this.mnuDashboard.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D1)));
-            this.mnuDashboard.Size = new System.Drawing.Size(200, 22);
+            this.mnuDashboard.Size = new System.Drawing.Size(180, 22);
             this.mnuDashboard.Text = "&Dashboard";
             this.mnuDashboard.Click += new System.EventHandler(this.btnNavDashboard_Click);
             //
             // mnuCustomers
             //
             this.mnuCustomers.Name = "mnuCustomers";
-            this.mnuCustomers.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D2)));
-            this.mnuCustomers.Size = new System.Drawing.Size(200, 22);
+            this.mnuCustomers.Size = new System.Drawing.Size(180, 22);
             this.mnuCustomers.Text = "&Customers";
             this.mnuCustomers.Click += new System.EventHandler(this.btnNavCustomers_Click);
             //
             // mnuDevices
             //
             this.mnuDevices.Name = "mnuDevices";
-            this.mnuDevices.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D3)));
-            this.mnuDevices.Size = new System.Drawing.Size(200, 22);
-            this.mnuDevices.Text = "D&evices";
+            this.mnuDevices.Size = new System.Drawing.Size(180, 22);
+            this.mnuDevices.Text = "De&vices";
             this.mnuDevices.Click += new System.EventHandler(this.btnNavDevices_Click);
             //
             // mnuTickets
             //
             this.mnuTickets.Name = "mnuTickets";
-            this.mnuTickets.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D4)));
-            this.mnuTickets.Size = new System.Drawing.Size(200, 22);
-            this.mnuTickets.Text = "&Tickets";
+            this.mnuTickets.Size = new System.Drawing.Size(180, 22);
+            this.mnuTickets.Text = "Service &Tickets";
             this.mnuTickets.Click += new System.EventHandler(this.btnNavTickets_Click);
-            //
-            // mnuParts
-            //
-            this.mnuParts.Name = "mnuParts";
-            this.mnuParts.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D5)));
-            this.mnuParts.Size = new System.Drawing.Size(200, 22);
-            this.mnuParts.Text = "&Parts && Stock";
-            this.mnuParts.Click += new System.EventHandler(this.btnNavParts_Click);
             //
             // mnuUsers
             //
             this.mnuUsers.Name = "mnuUsers";
-            this.mnuUsers.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D6)));
-            this.mnuUsers.Size = new System.Drawing.Size(200, 22);
+            this.mnuUsers.Size = new System.Drawing.Size(180, 22);
             this.mnuUsers.Text = "&Users";
             this.mnuUsers.Click += new System.EventHandler(this.btnNavUsers_Click);
             //
             // mnuReports
             //
             this.mnuReports.Name = "mnuReports";
-            this.mnuReports.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D7)));
-            this.mnuReports.Size = new System.Drawing.Size(200, 22);
+            this.mnuReports.Size = new System.Drawing.Size(180, 22);
             this.mnuReports.Text = "&Reports";
             this.mnuReports.Click += new System.EventHandler(this.btnNavReports_Click);
             //
@@ -237,12 +208,11 @@ namespace TeknikServisOtomasyonu.Forms
             // mnuAbout
             //
             this.mnuAbout.Name = "mnuAbout";
-            this.mnuAbout.ShortcutKeys = System.Windows.Forms.Keys.F1;
             this.mnuAbout.Size = new System.Drawing.Size(160, 22);
             this.mnuAbout.Text = "&About...";
             this.mnuAbout.Click += new System.EventHandler(this.mnuAbout_Click);
             //
-            // [BÖLÜM: Designer > Durum çubuğu (StatusStrip: kullanıcı, rol, giriş saati, veritabanı, saat)]
+            // [BÖLÜM: Designer > Durum çubuğu (StatusStrip)]
             //
             this.stsMain.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.tslUser,
@@ -260,28 +230,25 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.tslUser.Name = "tslUser";
             this.tslUser.Size = new System.Drawing.Size(40, 19);
-            this.tslUser.Text = "User: -";
+            this.tslUser.Text = "User:";
             //
             // tslRole
             //
-            this.tslRole.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Left;
             this.tslRole.Name = "tslRole";
             this.tslRole.Size = new System.Drawing.Size(45, 19);
-            this.tslRole.Text = "Role: -";
+            this.tslRole.Text = "Role:";
             //
             // tslLoginTime
             //
-            this.tslLoginTime.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Left;
             this.tslLoginTime.Name = "tslLoginTime";
             this.tslLoginTime.Size = new System.Drawing.Size(50, 19);
-            this.tslLoginTime.Text = "Login: -";
+            this.tslLoginTime.Text = "Login:";
             //
             // tslDatabase
             //
-            this.tslDatabase.BorderSides = System.Windows.Forms.ToolStripStatusLabelBorderSides.Left;
             this.tslDatabase.Name = "tslDatabase";
             this.tslDatabase.Size = new System.Drawing.Size(70, 19);
-            this.tslDatabase.Text = "Database: -";
+            this.tslDatabase.Text = "Database:";
             //
             // tslSpring
             //
@@ -295,13 +262,11 @@ namespace TeknikServisOtomasyonu.Forms
             this.tslClock.Size = new System.Drawing.Size(60, 19);
             this.tslClock.Text = "00:00:00";
             //
-            // [BÖLÜM: Designer > Yan menü (lacivert panel, marka ve gezinme butonları)]
+            // [BÖLÜM: Designer > Yan menü (Panel + gezinme butonları)]
             //
-            this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(30, 42, 58);
             this.pnlSidebar.Controls.Add(this.btnNavLogout);
             this.pnlSidebar.Controls.Add(this.btnNavReports);
             this.pnlSidebar.Controls.Add(this.btnNavUsers);
-            this.pnlSidebar.Controls.Add(this.btnNavParts);
             this.pnlSidebar.Controls.Add(this.btnNavTickets);
             this.pnlSidebar.Controls.Add(this.btnNavDevices);
             this.pnlSidebar.Controls.Add(this.btnNavCustomers);
@@ -312,13 +277,13 @@ namespace TeknikServisOtomasyonu.Forms
             this.pnlSidebar.Location = new System.Drawing.Point(0, 25);
             this.pnlSidebar.Name = "pnlSidebar";
             this.pnlSidebar.Size = new System.Drawing.Size(220, 751);
-            this.pnlSidebar.TabIndex = 2;
+            this.pnlSidebar.TabIndex = 0;
             //
             // lblBrand
             //
-            this.lblBrand.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblBrand.ForeColor = System.Drawing.Color.White;
-            this.lblBrand.Location = new System.Drawing.Point(18, 18);
+            this.lblBrand.Font = new System.Drawing.Font("Segoe UI Semibold", 16F);
+            this.lblBrand.ForeColor = System.Drawing.Color.FromArgb(230, 236, 242);
+            this.lblBrand.Location = new System.Drawing.Point(22, 22);
             this.lblBrand.Name = "lblBrand";
             this.lblBrand.Size = new System.Drawing.Size(190, 32);
             this.lblBrand.TabIndex = 0;
@@ -327,8 +292,8 @@ namespace TeknikServisOtomasyonu.Forms
             // lblBrandSub
             //
             this.lblBrandSub.Font = new System.Drawing.Font("Segoe UI", 8.25F);
-            this.lblBrandSub.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-            this.lblBrandSub.Location = new System.Drawing.Point(20, 50);
+            this.lblBrandSub.ForeColor = System.Drawing.Color.FromArgb(170, 183, 197);
+            this.lblBrandSub.Location = new System.Drawing.Point(24, 54);
             this.lblBrandSub.Name = "lblBrandSub";
             this.lblBrandSub.Size = new System.Drawing.Size(190, 18);
             this.lblBrandSub.TabIndex = 1;
@@ -337,9 +302,11 @@ namespace TeknikServisOtomasyonu.Forms
             // btnNavDashboard
             //
             this.btnNavDashboard.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavDashboard.Location = new System.Drawing.Point(0, 96);
+            this.btnNavDashboard.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.btnNavDashboard.Location = new System.Drawing.Point(0, 104);
             this.btnNavDashboard.Name = "btnNavDashboard";
-            this.btnNavDashboard.Size = new System.Drawing.Size(220, 44);
+            this.btnNavDashboard.Padding = new System.Windows.Forms.Padding(22, 0, 0, 0);
+            this.btnNavDashboard.Size = new System.Drawing.Size(220, 46);
             this.btnNavDashboard.TabIndex = 2;
             this.btnNavDashboard.Text = "Dashboard";
             this.btnNavDashboard.UseVisualStyleBackColor = true;
@@ -348,9 +315,11 @@ namespace TeknikServisOtomasyonu.Forms
             // btnNavCustomers
             //
             this.btnNavCustomers.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavCustomers.Location = new System.Drawing.Point(0, 142);
+            this.btnNavCustomers.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.btnNavCustomers.Location = new System.Drawing.Point(0, 152);
             this.btnNavCustomers.Name = "btnNavCustomers";
-            this.btnNavCustomers.Size = new System.Drawing.Size(220, 44);
+            this.btnNavCustomers.Padding = new System.Windows.Forms.Padding(22, 0, 0, 0);
+            this.btnNavCustomers.Size = new System.Drawing.Size(220, 46);
             this.btnNavCustomers.TabIndex = 3;
             this.btnNavCustomers.Text = "Customers";
             this.btnNavCustomers.UseVisualStyleBackColor = true;
@@ -359,9 +328,11 @@ namespace TeknikServisOtomasyonu.Forms
             // btnNavDevices
             //
             this.btnNavDevices.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavDevices.Location = new System.Drawing.Point(0, 188);
+            this.btnNavDevices.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.btnNavDevices.Location = new System.Drawing.Point(0, 200);
             this.btnNavDevices.Name = "btnNavDevices";
-            this.btnNavDevices.Size = new System.Drawing.Size(220, 44);
+            this.btnNavDevices.Padding = new System.Windows.Forms.Padding(22, 0, 0, 0);
+            this.btnNavDevices.Size = new System.Drawing.Size(220, 46);
             this.btnNavDevices.TabIndex = 4;
             this.btnNavDevices.Text = "Devices";
             this.btnNavDevices.UseVisualStyleBackColor = true;
@@ -370,32 +341,25 @@ namespace TeknikServisOtomasyonu.Forms
             // btnNavTickets
             //
             this.btnNavTickets.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavTickets.Location = new System.Drawing.Point(0, 234);
+            this.btnNavTickets.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.btnNavTickets.Location = new System.Drawing.Point(0, 248);
             this.btnNavTickets.Name = "btnNavTickets";
-            this.btnNavTickets.Size = new System.Drawing.Size(220, 44);
+            this.btnNavTickets.Padding = new System.Windows.Forms.Padding(22, 0, 0, 0);
+            this.btnNavTickets.Size = new System.Drawing.Size(220, 46);
             this.btnNavTickets.TabIndex = 5;
             this.btnNavTickets.Text = "Service Tickets";
             this.btnNavTickets.UseVisualStyleBackColor = true;
             this.btnNavTickets.Click += new System.EventHandler(this.btnNavTickets_Click);
             //
-            // btnNavParts
-            //
-            this.btnNavParts.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavParts.Location = new System.Drawing.Point(0, 280);
-            this.btnNavParts.Name = "btnNavParts";
-            this.btnNavParts.Size = new System.Drawing.Size(220, 44);
-            this.btnNavParts.TabIndex = 6;
-            this.btnNavParts.Text = "Parts && Stock";
-            this.btnNavParts.UseVisualStyleBackColor = true;
-            this.btnNavParts.Click += new System.EventHandler(this.btnNavParts_Click);
-            //
             // btnNavUsers
             //
             this.btnNavUsers.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavUsers.Location = new System.Drawing.Point(0, 326);
+            this.btnNavUsers.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.btnNavUsers.Location = new System.Drawing.Point(0, 296);
             this.btnNavUsers.Name = "btnNavUsers";
-            this.btnNavUsers.Size = new System.Drawing.Size(220, 44);
-            this.btnNavUsers.TabIndex = 7;
+            this.btnNavUsers.Padding = new System.Windows.Forms.Padding(22, 0, 0, 0);
+            this.btnNavUsers.Size = new System.Drawing.Size(220, 46);
+            this.btnNavUsers.TabIndex = 6;
             this.btnNavUsers.Text = "Users";
             this.btnNavUsers.UseVisualStyleBackColor = true;
             this.btnNavUsers.Click += new System.EventHandler(this.btnNavUsers_Click);
@@ -403,10 +367,12 @@ namespace TeknikServisOtomasyonu.Forms
             // btnNavReports
             //
             this.btnNavReports.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavReports.Location = new System.Drawing.Point(0, 372);
+            this.btnNavReports.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.btnNavReports.Location = new System.Drawing.Point(0, 344);
             this.btnNavReports.Name = "btnNavReports";
-            this.btnNavReports.Size = new System.Drawing.Size(220, 44);
-            this.btnNavReports.TabIndex = 8;
+            this.btnNavReports.Padding = new System.Windows.Forms.Padding(22, 0, 0, 0);
+            this.btnNavReports.Size = new System.Drawing.Size(220, 46);
+            this.btnNavReports.TabIndex = 7;
             this.btnNavReports.Text = "Reports";
             this.btnNavReports.UseVisualStyleBackColor = true;
             this.btnNavReports.Click += new System.EventHandler(this.btnNavReports_Click);
@@ -414,197 +380,107 @@ namespace TeknikServisOtomasyonu.Forms
             // btnNavLogout
             //
             this.btnNavLogout.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNavLogout.Location = new System.Drawing.Point(0, 691);
+            this.btnNavLogout.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.btnNavLogout.Location = new System.Drawing.Point(0, 689);
             this.btnNavLogout.Name = "btnNavLogout";
-            this.btnNavLogout.Size = new System.Drawing.Size(220, 44);
-            this.btnNavLogout.TabIndex = 9;
+            this.btnNavLogout.Padding = new System.Windows.Forms.Padding(22, 0, 0, 0);
+            this.btnNavLogout.Size = new System.Drawing.Size(220, 46);
+            this.btnNavLogout.TabIndex = 8;
             this.btnNavLogout.Text = "Logout";
             this.btnNavLogout.UseVisualStyleBackColor = true;
             this.btnNavLogout.Click += new System.EventHandler(this.btnNavLogout_Click);
             //
-            // [BÖLÜM: Designer > Sayfa başlığı (başlık, alt başlık, oturum bilgisi)]
+            // [BÖLÜM: Designer > Sayfa başlığı (Panel)]
             //
-            this.pnlHeader.BackColor = System.Drawing.Color.White;
-            this.pnlHeader.Controls.Add(this.pnlHeaderLine);
             this.pnlHeader.Controls.Add(this.lblUserInfo);
             this.pnlHeader.Controls.Add(this.lblPageSubtitle);
             this.pnlHeader.Controls.Add(this.lblPageTitle);
             this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlHeader.Location = new System.Drawing.Point(220, 25);
             this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(1060, 66);
+            this.pnlHeader.Size = new System.Drawing.Size(1060, 76);
             this.pnlHeader.TabIndex = 1;
             //
             // lblPageTitle
             //
             this.lblPageTitle.AutoSize = true;
-            this.lblPageTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
-            this.lblPageTitle.UseMnemonic = false;
-            this.lblPageTitle.Location = new System.Drawing.Point(22, 8);
+            this.lblPageTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F);
+            this.lblPageTitle.Location = new System.Drawing.Point(24, 12);
             this.lblPageTitle.Name = "lblPageTitle";
-            this.lblPageTitle.Size = new System.Drawing.Size(106, 25);
+            this.lblPageTitle.Size = new System.Drawing.Size(108, 28);
             this.lblPageTitle.TabIndex = 0;
             this.lblPageTitle.Text = "Dashboard";
             //
             // lblPageSubtitle
             //
             this.lblPageSubtitle.AutoSize = true;
-            this.lblPageSubtitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            this.lblPageSubtitle.Location = new System.Drawing.Point(24, 38);
+            this.lblPageSubtitle.Font = new System.Drawing.Font("Segoe UI", 9.75F);
+            this.lblPageSubtitle.Location = new System.Drawing.Point(26, 44);
             this.lblPageSubtitle.Name = "lblPageSubtitle";
             this.lblPageSubtitle.Size = new System.Drawing.Size(200, 17);
             this.lblPageSubtitle.TabIndex = 1;
-            this.lblPageSubtitle.Text = "Overview of the service workload";
+            this.lblPageSubtitle.Text = "Subtitle";
             //
             // lblUserInfo
             //
             this.lblUserInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblUserInfo.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             this.lblUserInfo.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.lblUserInfo.Location = new System.Drawing.Point(560, 20);
+            this.lblUserInfo.Location = new System.Drawing.Point(560, 26);
             this.lblUserInfo.Name = "lblUserInfo";
             this.lblUserInfo.Size = new System.Drawing.Size(476, 24);
             this.lblUserInfo.TabIndex = 2;
-            this.lblUserInfo.Text = "Logged in as -";
+            this.lblUserInfo.Text = "Logged in as";
             this.lblUserInfo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            //
-            // pnlHeaderLine
-            //
-            this.pnlHeaderLine.BackColor = System.Drawing.Color.FromArgb(226, 232, 240);
-            this.pnlHeaderLine.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.pnlHeaderLine.Location = new System.Drawing.Point(0, 65);
-            this.pnlHeaderLine.Name = "pnlHeaderLine";
-            this.pnlHeaderLine.Size = new System.Drawing.Size(1060, 1);
-            this.pnlHeaderLine.TabIndex = 3;
             //
             // [BÖLÜM: Designer > İçerik alanı (modül formları buraya gömülür)]
             //
-            this.pnlContent.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
             this.pnlContent.Controls.Add(this.pnlHome);
             this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlContent.Location = new System.Drawing.Point(220, 91);
+            this.pnlContent.Location = new System.Drawing.Point(220, 101);
             this.pnlContent.Name = "pnlContent";
-            this.pnlContent.Size = new System.Drawing.Size(1060, 685);
-            this.pnlContent.TabIndex = 0;
+            this.pnlContent.Size = new System.Drawing.Size(1060, 675);
+            this.pnlContent.TabIndex = 2;
             //
-            // [BÖLÜM: Designer > Gösterge paneli (KPI kartları, uyarı, grafikler, son fişler)]
+            // [BÖLÜM: Designer > Gösterge paneli (KPI kartları + son fişler)]
             //
-            this.pnlHome.AutoScroll = true;
             this.pnlHome.Controls.Add(this.pnlRecent);
-            this.pnlHome.Controls.Add(this.pnlRevenueChart);
-            this.pnlHome.Controls.Add(this.pnlStatusChart);
-            this.pnlHome.Controls.Add(this.lblLowStock);
             this.pnlHome.Controls.Add(this.flpKpi);
             this.pnlHome.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlHome.Location = new System.Drawing.Point(0, 0);
             this.pnlHome.Name = "pnlHome";
-            this.pnlHome.Size = new System.Drawing.Size(1060, 685);
+            this.pnlHome.Size = new System.Drawing.Size(1060, 675);
             this.pnlHome.TabIndex = 0;
             this.pnlHome.Resize += new System.EventHandler(this.pnlHome_Resize);
             //
             // flpKpi
             //
             this.flpKpi.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.flpKpi.Location = new System.Drawing.Point(8, 8);
+            this.flpKpi.Location = new System.Drawing.Point(24, 24);
             this.flpKpi.Name = "flpKpi";
-            this.flpKpi.Size = new System.Drawing.Size(1044, 116);
+            this.flpKpi.Size = new System.Drawing.Size(1012, 112);
             this.flpKpi.TabIndex = 0;
             this.flpKpi.WrapContents = false;
             //
-            // lblLowStock
-            //
-            this.lblLowStock.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblLowStock.BackColor = System.Drawing.Color.FromArgb(255, 247, 230);
-            this.lblLowStock.ForeColor = System.Drawing.Color.FromArgb(146, 90, 0);
-            this.lblLowStock.Font = new System.Drawing.Font("Segoe UI", 9.75F);
-            this.lblLowStock.Location = new System.Drawing.Point(16, 128);
-            this.lblLowStock.Name = "lblLowStock";
-            this.lblLowStock.Padding = new System.Windows.Forms.Padding(12, 0, 0, 0);
-            this.lblLowStock.Size = new System.Drawing.Size(1028, 32);
-            this.lblLowStock.TabIndex = 1;
-            this.lblLowStock.Text = "Stock status";
-            this.lblLowStock.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
-            // pnlStatusChart
-            //
-            this.pnlStatusChart.BackColor = System.Drawing.Color.White;
-            this.pnlStatusChart.Controls.Add(this.fpStatus);
-            this.pnlStatusChart.Controls.Add(this.lblStatusChartTitle);
-            this.pnlStatusChart.Location = new System.Drawing.Point(16, 170);
-            this.pnlStatusChart.Name = "pnlStatusChart";
-            this.pnlStatusChart.Padding = new System.Windows.Forms.Padding(12, 8, 12, 8);
-            this.pnlStatusChart.Size = new System.Drawing.Size(400, 262);
-            this.pnlStatusChart.TabIndex = 2;
-            //
-            // lblStatusChartTitle
-            //
-            this.lblStatusChartTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblStatusChartTitle.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblStatusChartTitle.Location = new System.Drawing.Point(12, 8);
-            this.lblStatusChartTitle.Name = "lblStatusChartTitle";
-            this.lblStatusChartTitle.Size = new System.Drawing.Size(376, 26);
-            this.lblStatusChartTitle.TabIndex = 0;
-            this.lblStatusChartTitle.Text = "Tickets by Status";
-            //
-            // fpStatus
-            //
-            this.fpStatus.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.fpStatus.Location = new System.Drawing.Point(12, 34);
-            this.fpStatus.Name = "fpStatus";
-            this.fpStatus.Size = new System.Drawing.Size(376, 220);
-            this.fpStatus.TabIndex = 1;
-            //
-            // pnlRevenueChart
-            //
-            this.pnlRevenueChart.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlRevenueChart.BackColor = System.Drawing.Color.White;
-            this.pnlRevenueChart.Controls.Add(this.fpRevenue);
-            this.pnlRevenueChart.Controls.Add(this.lblRevenueChartTitle);
-            this.pnlRevenueChart.Location = new System.Drawing.Point(428, 170);
-            this.pnlRevenueChart.Name = "pnlRevenueChart";
-            this.pnlRevenueChart.Padding = new System.Windows.Forms.Padding(12, 8, 12, 8);
-            this.pnlRevenueChart.Size = new System.Drawing.Size(616, 262);
-            this.pnlRevenueChart.TabIndex = 3;
-            //
-            // lblRevenueChartTitle
-            //
-            this.lblRevenueChartTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblRevenueChartTitle.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblRevenueChartTitle.Location = new System.Drawing.Point(12, 8);
-            this.lblRevenueChartTitle.Name = "lblRevenueChartTitle";
-            this.lblRevenueChartTitle.Size = new System.Drawing.Size(592, 26);
-            this.lblRevenueChartTitle.TabIndex = 0;
-            this.lblRevenueChartTitle.Text = "Monthly Revenue (last 6 months)";
-            //
-            // fpRevenue
-            //
-            this.fpRevenue.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.fpRevenue.Location = new System.Drawing.Point(12, 34);
-            this.fpRevenue.Name = "fpRevenue";
-            this.fpRevenue.Size = new System.Drawing.Size(592, 220);
-            this.fpRevenue.TabIndex = 1;
-            //
             // pnlRecent
             //
-            this.pnlRecent.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlRecent.BackColor = System.Drawing.Color.White;
+            this.pnlRecent.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) | System.Windows.Forms.AnchorStyles.Right)));
             this.pnlRecent.Controls.Add(this.lvwRecent);
             this.pnlRecent.Controls.Add(this.lblRecentTitle);
-            this.pnlRecent.Location = new System.Drawing.Point(16, 444);
+            this.pnlRecent.Location = new System.Drawing.Point(24, 160);
             this.pnlRecent.Name = "pnlRecent";
-            this.pnlRecent.Padding = new System.Windows.Forms.Padding(12, 8, 12, 8);
-            this.pnlRecent.Size = new System.Drawing.Size(1028, 226);
-            this.pnlRecent.TabIndex = 4;
+            this.pnlRecent.Padding = new System.Windows.Forms.Padding(18, 14, 18, 16);
+            this.pnlRecent.Size = new System.Drawing.Size(1012, 272);
+            this.pnlRecent.TabIndex = 1;
             //
             // lblRecentTitle
             //
             this.lblRecentTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblRecentTitle.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold);
-            this.lblRecentTitle.Location = new System.Drawing.Point(12, 8);
+            this.lblRecentTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
+            this.lblRecentTitle.Location = new System.Drawing.Point(18, 14);
             this.lblRecentTitle.Name = "lblRecentTitle";
-            this.lblRecentTitle.Size = new System.Drawing.Size(1004, 26);
+            this.lblRecentTitle.Size = new System.Drawing.Size(976, 38);
             this.lblRecentTitle.TabIndex = 0;
-            this.lblRecentTitle.Text = "Recent Tickets (double-click to open)";
+            this.lblRecentTitle.Text = "Recent Tickets";
             //
             // lvwRecent
             //
@@ -613,16 +489,17 @@ namespace TeknikServisOtomasyonu.Forms
             this.colRecentDate,
             this.colRecentCustomer,
             this.colRecentDevice,
-            this.colRecentTechnician,
             this.colRecentStatus,
-            this.colRecentPriority,
             this.colRecentTotal});
             this.lvwRecent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lvwRecent.Font = new System.Drawing.Font("Segoe UI", 9.75F);
             this.lvwRecent.FullRowSelect = true;
-            this.lvwRecent.Location = new System.Drawing.Point(12, 34);
+            this.lvwRecent.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
+            this.lvwRecent.Location = new System.Drawing.Point(18, 52);
             this.lvwRecent.MultiSelect = false;
             this.lvwRecent.Name = "lvwRecent";
-            this.lvwRecent.Size = new System.Drawing.Size(1004, 184);
+            this.lvwRecent.Scrollable = false;
+            this.lvwRecent.Size = new System.Drawing.Size(976, 204);
             this.lvwRecent.TabIndex = 1;
             this.lvwRecent.UseCompatibleStateImageBehavior = false;
             this.lvwRecent.View = System.Windows.Forms.View.Details;
@@ -630,44 +507,34 @@ namespace TeknikServisOtomasyonu.Forms
             //
             // colRecentNo
             //
-            this.colRecentNo.Text = "Ticket No";
-            this.colRecentNo.Width = 90;
+            this.colRecentNo.Text = "No";
+            this.colRecentNo.Width = 100;
             //
             // colRecentDate
             //
             this.colRecentDate.Text = "Received";
-            this.colRecentDate.Width = 95;
+            this.colRecentDate.Width = 120;
             //
             // colRecentCustomer
             //
             this.colRecentCustomer.Text = "Customer";
-            this.colRecentCustomer.Width = 150;
+            this.colRecentCustomer.Width = 200;
             //
             // colRecentDevice
             //
             this.colRecentDevice.Text = "Device";
-            this.colRecentDevice.Width = 220;
-            //
-            // colRecentTechnician
-            //
-            this.colRecentTechnician.Text = "Technician";
-            this.colRecentTechnician.Width = 130;
+            this.colRecentDevice.Width = 250;
             //
             // colRecentStatus
             //
             this.colRecentStatus.Text = "Status";
-            this.colRecentStatus.Width = 125;
-            //
-            // colRecentPriority
-            //
-            this.colRecentPriority.Text = "Priority";
-            this.colRecentPriority.Width = 75;
+            this.colRecentStatus.Width = 160;
             //
             // colRecentTotal
             //
             this.colRecentTotal.Text = "Total";
             this.colRecentTotal.TextAlign = System.Windows.Forms.HorizontalAlignment.Right;
-            this.colRecentTotal.Width = 100;
+            this.colRecentTotal.Width = 140;
             //
             // [BÖLÜM: Designer > Bileşenler (saat Timer'ı)]
             //
@@ -678,7 +545,7 @@ namespace TeknikServisOtomasyonu.Forms
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 17F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(244, 246, 249);
+            this.BackColor = System.Drawing.Color.FromArgb(232, 237, 242);
             this.ClientSize = new System.Drawing.Size(1280, 800);
             this.Controls.Add(this.pnlContent);
             this.Controls.Add(this.pnlHeader);
@@ -703,15 +570,15 @@ namespace TeknikServisOtomasyonu.Forms
             this.pnlContent.ResumeLayout(false);
             this.pnlHome.ResumeLayout(false);
             this.pnlRecent.ResumeLayout(false);
-            this.pnlRevenueChart.ResumeLayout(false);
-            this.pnlStatusChart.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
         }
 
         #endregion
 
-        // [BÖLÜM: Designer > Kontrol alanları]
+        // [BÖLÜM: Forms > MainDashboardForm (Designer) > Kontrol alanları]
+        // [AMAÇ: Designer'ın oluşturduğu kontrollerin alan tanımları]
+        // [İÇERİK: Menü, durum çubuğu, yan menü, başlık, içerik, KPI ve son fişler kontrolleri]
         private System.Windows.Forms.MenuStrip mnuMain;
         private System.Windows.Forms.ToolStripMenuItem mnuFile;
         private System.Windows.Forms.ToolStripMenuItem mnuChangePassword;
@@ -723,7 +590,6 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.ToolStripMenuItem mnuCustomers;
         private System.Windows.Forms.ToolStripMenuItem mnuDevices;
         private System.Windows.Forms.ToolStripMenuItem mnuTickets;
-        private System.Windows.Forms.ToolStripMenuItem mnuParts;
         private System.Windows.Forms.ToolStripMenuItem mnuUsers;
         private System.Windows.Forms.ToolStripMenuItem mnuReports;
         private System.Windows.Forms.ToolStripMenuItem mnuHelp;
@@ -742,7 +608,6 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.Button btnNavCustomers;
         private System.Windows.Forms.Button btnNavDevices;
         private System.Windows.Forms.Button btnNavTickets;
-        private System.Windows.Forms.Button btnNavParts;
         private System.Windows.Forms.Button btnNavUsers;
         private System.Windows.Forms.Button btnNavReports;
         private System.Windows.Forms.Button btnNavLogout;
@@ -750,17 +615,9 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.Label lblPageTitle;
         private System.Windows.Forms.Label lblPageSubtitle;
         private System.Windows.Forms.Label lblUserInfo;
-        private System.Windows.Forms.Panel pnlHeaderLine;
         private System.Windows.Forms.Panel pnlContent;
         private System.Windows.Forms.Panel pnlHome;
         private System.Windows.Forms.FlowLayoutPanel flpKpi;
-        private System.Windows.Forms.Label lblLowStock;
-        private System.Windows.Forms.Panel pnlStatusChart;
-        private System.Windows.Forms.Label lblStatusChartTitle;
-        private ScottPlot.WinForms.FormsPlot fpStatus;
-        private System.Windows.Forms.Panel pnlRevenueChart;
-        private System.Windows.Forms.Label lblRevenueChartTitle;
-        private ScottPlot.WinForms.FormsPlot fpRevenue;
         private System.Windows.Forms.Panel pnlRecent;
         private System.Windows.Forms.Label lblRecentTitle;
         private System.Windows.Forms.ListView lvwRecent;
@@ -768,9 +625,7 @@ namespace TeknikServisOtomasyonu.Forms
         private System.Windows.Forms.ColumnHeader colRecentDate;
         private System.Windows.Forms.ColumnHeader colRecentCustomer;
         private System.Windows.Forms.ColumnHeader colRecentDevice;
-        private System.Windows.Forms.ColumnHeader colRecentTechnician;
         private System.Windows.Forms.ColumnHeader colRecentStatus;
-        private System.Windows.Forms.ColumnHeader colRecentPriority;
         private System.Windows.Forms.ColumnHeader colRecentTotal;
         private System.Windows.Forms.Timer tmrClock;
         private System.Windows.Forms.ToolTip tipMain;

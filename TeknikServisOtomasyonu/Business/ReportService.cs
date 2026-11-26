@@ -1,5 +1,5 @@
 ﻿// [DOSYA: ReportService.cs] [KATMAN: Business]
-// [AÇIKLAMA: Gösterge paneli, grafik ve raporlar için istatistik servisi; PDF/Excel'e aktarılmaya hazır DataTable üretir]
+// [AÇIKLAMA: Dashboard ve raporlar için istatistik servisi; PDF/Excel'e aktarılmaya hazır DataTable üretir]
 
 using System.Data;
 using System.Globalization;
@@ -11,25 +11,26 @@ namespace TeknikServisOtomasyonu.Business
 {
     // [BÖLÜM: Business > ReportService]
     // [AMAÇ: Rapor verisini repository'lerden alıp doğrulanmış ve biçimlendirilmiş halde arayüze sunmak]
-    // [İÇERİK: Dashboard, durum dağılımı, aylık gelir, teknisyen performansı, tarih aralığı raporları;
-    //          Build...Table metotları Utilities (PdfReceiptGenerator / ExcelExportHelper) ile ortak sözleşmedir]
+    // [İÇERİK: Dashboard KPI'ları + 3 rapor (Ticket List, Revenue by Month, Status Summary);
+    //          Build...Table metotları başlığı (Title) ve kısa özet metnini (Summary) tablonun ExtendedProperties'inde taşır]
     public class ReportService : ManagerBase
     {
-        // [BÖLÜM: ReportService > Sabitler]
-        // [AMAÇ: Rapor tablolarında tutarlı tarih/para biçimi ve izin verilen ay aralığı]
-        public const string DateFormat = "dd.MM.yyyy";
-        public const string DateTimeFormat = "dd.MM.yyyy HH:mm";
+        // [BÖLÜM: Business > ReportService > Sabitler]
+        // [AMAÇ: DataTable ExtendedProperties anahtarları]
+        // [İÇERİK: Title → rapor başlığı (PDF/Excel), Summary → form altındaki özet metni]
         public const string TitleProperty = "Title";
-        public const int MaxMonths = 60;
+        public const string SummaryProperty = "Summary";
         private static readonly CultureInfo ReportCulture = CultureInfo.InvariantCulture;
 
-        // [BÖLÜM: ReportService > Bağımlılıklar]
+        // [BÖLÜM: Business > ReportService > Bağımlılıklar]
         // [AMAÇ: Toplu istatistik sorguları ve fiş listeleri için repository'ler]
+        // [İÇERİK: Kurucu ile verilir]
         private readonly ReportRepository _reportRepository;
         private readonly TicketRepository _ticketRepository;
 
-        // [BÖLÜM: ReportService > Kurucu]
-        // [AMAÇ: Varsayılan repository'lerle veya dışarıdan verilenlerle oluşturma]
+        // [BÖLÜM: Business > ReportService > Kurucu]
+        // [AMAÇ: Varsayılan repository'lerle oluşturma]
+        // [İÇERİK: Bağımlılık enjeksiyonlu kurucuya yönlendirir]
         public ReportService() : this(new ReportRepository(), new TicketRepository())
         {
         }
@@ -43,19 +44,17 @@ namespace TeknikServisOtomasyonu.Business
             _ticketRepository = ticketRepository;
         }
 
-        // =====================================================================
-        // Ham rapor verisi (grafikler ve dashboard kartları için)
-        // =====================================================================
-
-        // [BÖLÜM: ReportService > GetDashboardStats]
-        // [AMAÇ: Ana ekran kartları: müşteri, cihaz, açık fiş, bu ay tamamlanan, bu ay gelir, düşük stok]
+        // [BÖLÜM: Business > ReportService > GetDashboardStats]
+        // [AMAÇ: Ana ekran kartları için özet sayılar]
+        // [İÇERİK: Açık fiş, bu ay tamamlanan, bu ay gelir, toplam gelir, müşteri sayısı]
         public DashboardStats GetDashboardStats()
         {
             return Execute(() => _reportRepository.GetDashboardStats());
         }
 
-        // [BÖLÜM: ReportService > GetStatusDistribution]
-        // [AMAÇ: Durumlara göre fiş sayısı (pasta grafik); tarih verilmezse tüm zamanlar]
+        // [BÖLÜM: Business > ReportService > GetStatusDistribution]
+        // [AMAÇ: Durumlara göre fiş sayısı]
+        // [İÇERİK: Tarih verilmezse tüm zamanlar]
         public List<StatusCount> GetStatusDistribution(DateTime? from = null, DateTime? to = null)
         {
             if (from.HasValue && to.HasValue)
@@ -63,33 +62,27 @@ namespace TeknikServisOtomasyonu.Business
             return Execute(() => _reportRepository.GetStatusCounts(from, to));
         }
 
-        // [BÖLÜM: ReportService > GetMonthlyRevenue]
-        // [AMAÇ: Son N ayın işçilik + parça geliri (çubuk grafik); N 1..60 arasında olmalı]
-        public List<MonthlyRevenue> GetMonthlyRevenue(int months)
-        {
-            if (months < 1 || months > MaxMonths)
-                throw new BusinessException($"Number of months must be between 1 and {MaxMonths}.");
-            return Execute(() => _reportRepository.GetMonthlyRevenue(months));
-        }
-
-        // [BÖLÜM: ReportService > GetTechnicianPerformance]
-        // [AMAÇ: Teknisyen bazında atanan/tamamlanan/açık fiş, gelir ve ortalama onarım süresi]
-        public List<TechnicianPerformance> GetTechnicianPerformance(DateTime from, DateTime to)
+        // [BÖLÜM: Business > ReportService > GetMonthlyRevenue]
+        // [AMAÇ: Tarih aralığındaki her ayın geliri]
+        // [İÇERİK: Aralık doğrulanır, sonra repository sorgusu]
+        public List<MonthlyRevenue> GetMonthlyRevenue(DateTime from, DateTime to)
         {
             ValidateRange(from, to);
-            return Execute(() => _reportRepository.GetTechnicianPerformance(from, to));
+            return Execute(() => _reportRepository.GetMonthlyRevenue(from, to));
         }
 
-        // [BÖLÜM: ReportService > GetRevenueBetween]
+        // [BÖLÜM: Business > ReportService > GetRevenueBetween]
         // [AMAÇ: İki tarih arasında tamamlanan fişlerin toplam geliri]
+        // [İÇERİK: Gelir = Completed/Delivered fişlerin ücret toplamı]
         public decimal GetRevenueBetween(DateTime from, DateTime to)
         {
             ValidateRange(from, to);
             return Execute(() => _reportRepository.GetRevenueBetween(from, to));
         }
 
-        // [BÖLÜM: ReportService > GetTicketsInRange]
-        // [AMAÇ: Kabul tarihi aralıktaki fişler (Admin tümü, teknisyen yalnız kendi fişleri)]
+        // [BÖLÜM: Business > ReportService > GetTicketsInRange]
+        // [AMAÇ: Kabul tarihi aralıktaki fişler]
+        // [İÇERİK: Admin tümünü, teknisyen yalnız kendi fişlerini görür]
         public List<ServiceTicket> GetTicketsInRange(DateTime from, DateTime to)
         {
             ValidateRange(from, to);
@@ -101,110 +94,56 @@ namespace TeknikServisOtomasyonu.Business
             });
         }
 
-        // [BÖLÜM: ReportService > GetCompletedTicketsBetween]
-        // [AMAÇ: Tamamlanma tarihi aralıktaki (Completed/Delivered) fişler - gelir detayı için]
-        public List<ServiceTicket> GetCompletedTicketsBetween(DateTime from, DateTime to)
-        {
-            ValidateRange(from, to);
-            return Execute(() => _ticketRepository.GetCompletedBetween(from, to));
-        }
-
-        // =====================================================================
-        // Dışa aktarmaya hazır tablolar (PDF / Excel / DataGridView)
-        // =====================================================================
-
-        // [BÖLÜM: ReportService > BuildTicketReportTable]
-        // [AMAÇ: Tarih aralığındaki fişlerin biçimlendirilmiş tablosu + en altta TOTAL satırı]
-        // [İÇERİK: Sütunlar: Ticket No, Received, Customer, Device, Technician, Status, Priority,
-        //          Labor Cost, Parts Total, Total Cost]
+        // [BÖLÜM: Business > ReportService > BuildTicketReportTable]
+        // [AMAÇ: "Ticket List" raporu: tarih aralığındaki fişler + TOTAL satırı]
+        // [İÇERİK: Sütunlar: No, Received, Customer, Device, Status, Total]
         public DataTable BuildTicketReportTable(DateTime from, DateTime to)
         {
             List<ServiceTicket> tickets = GetTicketsInRange(from, to);
-            DataTable table = CreateTable("Tickets", $"Service Ticket Report ({FormatRange(from, to)})",
-                "Ticket No", "Received", "Customer", "Device", "Technician", "Status", "Priority",
-                "Labor Cost", "Parts Total", "Total Cost");
+            DataTable table = CreateTable("Tickets", $"Ticket List ({FormatRange(from, to)})",
+                "No", "Received", "Customer", "Device", "Status", "Total");
 
-            // [BÖLÜM: BuildTicketReportTable > Satır döngüsü]
-            // [AMAÇ: Her fiş için bir satır ekler; atanmamış teknisyen "-" olarak gösterilir]
             foreach (ServiceTicket t in tickets)
             {
-                table.Rows.Add(
-                    $"#{t.Id}",
-                    Formatters.FormatDate(t.ReceivedDate),
-                    t.CustomerName,
-                    t.DeviceInfo,
-                    string.IsNullOrWhiteSpace(t.TechnicianName) ? "-" : t.TechnicianName,
-                    TicketManager.GetStatusDisplayName(t.Status),
-                    t.Priority.ToString(),
-                    FormatMoney(t.LaborCost),
-                    FormatMoney(t.PartsTotal),
-                    FormatMoney(t.TotalCost));
+                table.Rows.Add(Formatters.FormatTicketNo(t.Id), Formatters.FormatDate(t.ReceivedDate), t.CustomerName, t.DeviceInfo,
+                    TicketManager.GetStatusDisplayName(t.Status), FormatMoney(t.TotalCost));
             }
 
-            table.Rows.Add("TOTAL", $"{tickets.Count} ticket(s)", "", "", "", "", "",
-                FormatMoney(tickets.Sum(t => t.LaborCost)),
-                FormatMoney(tickets.Sum(t => t.PartsTotal)),
-                FormatMoney(tickets.Sum(t => t.TotalCost)));
+            decimal total = tickets.Sum(t => t.TotalCost);
+            table.Rows.Add("TOTAL", "", "", "", $"{tickets.Count} ticket(s)", FormatMoney(total));
+            table.ExtendedProperties[SummaryProperty] = $"{tickets.Count} ticket(s)  ·  Total amount: {FormatMoney(total)}";
             return table;
         }
 
-        // [BÖLÜM: ReportService > BuildRevenueTable]
-        // [AMAÇ: Son N ayın gelir tablosu + TOTAL satırı]
-        // [İÇERİK: Sütunlar: Month, Tickets, Labor Revenue, Parts Revenue, Total Revenue]
-        public DataTable BuildRevenueTable(int months)
+        // [BÖLÜM: Business > ReportService > BuildRevenueTable]
+        // [AMAÇ: "Revenue by Month" raporu: aralıktaki her ay için tamamlanan fiş sayısı ve gelir + TOTAL satırı]
+        // [İÇERİK: Sütunlar: Month, Completed Tickets, Revenue]
+        public DataTable BuildRevenueTable(DateTime from, DateTime to)
         {
-            List<MonthlyRevenue> revenues = GetMonthlyRevenue(months);
-            DataTable table = CreateTable("Revenue", $"Monthly Revenue (last {months} month(s))",
-                "Month", "Tickets", "Labor Revenue", "Parts Revenue", "Total Revenue");
+            List<MonthlyRevenue> revenues = GetMonthlyRevenue(from, to);
+            DataTable table = CreateTable("Revenue", $"Revenue by Month ({FormatRange(from, to)})",
+                "Month", "Completed Tickets", "Revenue");
 
             foreach (MonthlyRevenue r in revenues)
-            {
-                table.Rows.Add(r.Label, r.TicketCount.ToString(ReportCulture),
-                    FormatMoney(r.LaborTotal), FormatMoney(r.PartsTotal), FormatMoney(r.Total));
-            }
+                table.Rows.Add(r.Label, r.TicketCount.ToString(ReportCulture), FormatMoney(r.Total));
 
-            table.Rows.Add("TOTAL", revenues.Sum(r => r.TicketCount).ToString(ReportCulture),
-                FormatMoney(revenues.Sum(r => r.LaborTotal)),
-                FormatMoney(revenues.Sum(r => r.PartsTotal)),
-                FormatMoney(revenues.Sum(r => r.Total)));
+            int count = revenues.Sum(r => r.TicketCount);
+            decimal total = revenues.Sum(r => r.Total);
+            table.Rows.Add("TOTAL", count.ToString(ReportCulture), FormatMoney(total));
+            table.ExtendedProperties[SummaryProperty] = $"Total revenue: {FormatMoney(total)}  ·  {count} completed ticket(s)";
             return table;
         }
 
-        // [BÖLÜM: ReportService > BuildTechnicianPerformanceTable]
-        // [AMAÇ: Teknisyen performans tablosu]
-        // [İÇERİK: Sütunlar: Technician, Assigned, Completed, Open, Completion Rate, Revenue, Avg. Repair Days]
-        public DataTable BuildTechnicianPerformanceTable(DateTime from, DateTime to)
-        {
-            List<TechnicianPerformance> rows = GetTechnicianPerformance(from, to);
-            DataTable table = CreateTable("Technicians", $"Technician Performance ({FormatRange(from, to)})",
-                "Technician", "Assigned", "Completed", "Open", "Completion Rate", "Revenue", "Avg. Repair Days");
-
-            foreach (TechnicianPerformance p in rows)
-            {
-                double rate = p.AssignedCount == 0 ? 0 : (double)p.CompletedCount / p.AssignedCount;
-                table.Rows.Add(p.TechnicianName,
-                    p.AssignedCount.ToString(ReportCulture),
-                    p.CompletedCount.ToString(ReportCulture),
-                    p.OpenCount.ToString(ReportCulture),
-                    rate.ToString("P0", ReportCulture),
-                    FormatMoney(p.Revenue),
-                    p.AverageRepairDays.ToString("0.0", ReportCulture));
-            }
-            return table;
-        }
-
-        // [BÖLÜM: ReportService > BuildStatusSummaryTable]
-        // [AMAÇ: Durum bazında fiş sayısı ve yüzde tablosu (tüm durumlar, sayısı 0 olanlar dahil)]
-        // [İÇERİK: Sütunlar: Status, Count, Percentage]
+        // [BÖLÜM: Business > ReportService > BuildStatusSummaryTable]
+        // [AMAÇ: "Status Summary" raporu: durum bazında fiş sayısı ve yüzde]
+        // [İÇERİK: Sütunlar: Status, Count, Percentage; 4 durumun hepsi listelenir (0 olanlar dahil)]
         public DataTable BuildStatusSummaryTable(DateTime from, DateTime to)
         {
             List<StatusCount> counts = GetStatusDistribution(from, to);
             int total = counts.Sum(c => c.Count);
-            DataTable table = CreateTable("Status Summary", $"Ticket Status Summary ({FormatRange(from, to)})",
+            DataTable table = CreateTable("Status Summary", $"Status Summary ({FormatRange(from, to)})",
                 "Status", "Count", "Percentage");
 
-            // [BÖLÜM: BuildStatusSummaryTable > Enum döngüsü]
-            // [AMAÇ: Her durum enum sırasıyla listelenir; veritabanında olmayan durum 0 gösterilir]
             foreach (TicketStatus status in Enum.GetValues<TicketStatus>())
             {
                 int count = counts.FirstOrDefault(c => c.Status == status)?.Count ?? 0;
@@ -214,38 +153,38 @@ namespace TeknikServisOtomasyonu.Business
             }
 
             table.Rows.Add("TOTAL", total.ToString(ReportCulture), (total == 0 ? 0d : 1d).ToString("P1", ReportCulture));
+            int open = counts.Where(c => c.Status == TicketStatus.Received || c.Status == TicketStatus.InRepair).Sum(c => c.Count);
+            table.ExtendedProperties[SummaryProperty] = $"{total} ticket(s)  ·  {open} open  ·  {total - open} completed or delivered";
             return table;
         }
 
-        // =====================================================================
-        // Yardımcı metotlar
-        // =====================================================================
-
-        // [BÖLÜM: ReportService > FormatMoney]
+        // [BÖLÜM: Business > ReportService > FormatMoney]
         // [AMAÇ: Para değerlerini raporlarda tüm uygulamayla aynı biçimde gösterir (örn. "₺1.250,00")]
-        // [İÇERİK: Tek kaynak ilkesi - biçimlendirme Utilities.Formatters.FormatCurrency'ye devredilir]
+        // [İÇERİK: Biçimlendirme Utilities.Formatters.FormatCurrency'ye devredilir]
         public static string FormatMoney(decimal amount)
         {
             return Formatters.FormatCurrency(amount);
         }
 
-        // [BÖLÜM: ReportService > ValidateRange (yardımcı)]
+        // [BÖLÜM: Business > ReportService > ValidateRange (yardımcı)]
         // [AMAÇ: Başlangıç tarihi bitişten sonra olamaz]
+        // [İÇERİK: ValidationHelper.DateRange kuralı]
         private static void ValidateRange(DateTime from, DateTime to)
         {
             new ValidationResult().Add(ValidationHelper.DateRange(from, to)).ThrowIfInvalid();
         }
 
-        // [BÖLÜM: ReportService > FormatRange (yardımcı)]
+        // [BÖLÜM: Business > ReportService > FormatRange (yardımcı)]
         // [AMAÇ: Rapor başlığı için "01.01.2026 - 31.01.2026" biçiminde aralık metni]
+        // [İÇERİK: Formatters.FormatDate kullanır]
         private static string FormatRange(DateTime from, DateTime to)
         {
             return $"{Formatters.FormatDate(from)} - {Formatters.FormatDate(to)}";
         }
 
-        // [BÖLÜM: ReportService > CreateTable (yardımcı)]
+        // [BÖLÜM: Business > ReportService > CreateTable (yardımcı)]
         // [AMAÇ: Tüm sütunları string olan, başlığı ExtendedProperties["Title"] içinde taşıyan tablo oluşturur]
-        // [İÇERİK: TableName Excel sayfa adı olarak kullanılabilecek kısa ve geçerli bir addır]
+        // [İÇERİK: TableName Excel sayfa adı olarak kullanılır]
         private static DataTable CreateTable(string name, string title, params string[] columns)
         {
             var table = new DataTable(name);

@@ -1,5 +1,5 @@
-// [DOSYA: UserManagementForm.cs] [KATMAN: Forms (Arayüz)]
-// [AÇIKLAMA: Yalnız yöneticinin kullandığı kullanıcı yönetimi - ekleme, güncelleme, silme, aktif/pasif, şifre sıfırlama]
+﻿// [DOSYA: UserManagementForm.cs] [KATMAN: Forms (Arayüz)]
+// [AÇIKLAMA: Yalnız yöneticinin kullandığı kullanıcı yönetimi - ekleme, güncelleme, silme, şifre sıfırlama]
 
 using TeknikServisOtomasyonu.Business;
 using TeknikServisOtomasyonu.Entities;
@@ -28,12 +28,12 @@ namespace TeknikServisOtomasyonu.Forms
 
         // [BÖLÜM: Forms > UserManagementForm > ApplyTheme]
         // [AMAÇ: Grup, buton, metin kutusu ve grid'i UiTheme ile stillendirir]
+        // [İÇERİK: Şifre ipucu küçük/soluk, yetki uyarısı yumuşak gül rengi]
         private void ApplyTheme()
         {
             UiTheme.ApplyForm(this);
             UiTheme.StyleGroupBox(grpUser);
-            foreach (TextBox textBox in new[] { txtUsername, txtFullName, txtPassword, txtSearch })
-                UiTheme.StyleTextBox(textBox);
+            UiTheme.StyleInputs(this);
             UiTheme.StyleSuccessButton(btnAdd);
             UiTheme.StylePrimaryButton(btnUpdate);
             UiTheme.StyleDangerButton(btnDelete);
@@ -46,7 +46,7 @@ namespace TeknikServisOtomasyonu.Forms
             lblPasswordHint.ForeColor = UiTheme.TextMuted;
             lblAccessInfo.ForeColor = UiTheme.Danger;
 
-            tipUser.SetToolTip(chkActive, "Inactive users cannot log in");
+            tipUser.SetToolTip(chkShowPassword, "Show or hide the typed password");
             tipUser.SetToolTip(btnResetPassword, "Set the password typed above for the selected user");
         }
 
@@ -103,7 +103,7 @@ namespace TeknikServisOtomasyonu.Forms
 
             dgvUsers.DataSource = null;
             dgvUsers.DataSource = filtered;
-            lblCount.Text = $"{filtered.Count} user(s)  ·  {_allUsers.Count(u => u.IsActive)} active";
+            lblCount.Text = $"{filtered.Count} user(s)  ·  {_allUsers.Count(u => u.IsAdmin)} admin";
 
             if (!selectId.HasValue)
                 return;
@@ -133,18 +133,18 @@ namespace TeknikServisOtomasyonu.Forms
         }
 
         // [BÖLÜM: Forms > UserManagementForm > dgvUsers_CellFormatting]
-        // [AMAÇ: Rol sütununu renklendirir (Admin mavi, Technician gri) ve pasif kullanıcıları soluk gösterir]
+        // [AMAÇ: Rol sütununu yumuşak renklerle yazar (Admin pastel mavi, Technician soluk gri)]
+        // [İÇERİK: Yalnız colRole sütununa uygulanır]
         private void dgvUsers_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.CellStyle == null || dgvUsers.Rows[e.RowIndex].DataBoundItem is not User user)
                 return;
 
-            if (!user.IsActive)
-                e.CellStyle.ForeColor = UiTheme.TextMuted;
             if (dgvUsers.Columns[e.ColumnIndex] == colRole)
             {
                 e.CellStyle.Font = UiTheme.FontBold;
-                e.CellStyle.ForeColor = user.IsAdmin ? UiTheme.Accent : UiTheme.TextMuted;
+                e.CellStyle.ForeColor = user.IsAdmin ? UiTheme.Blend(UiTheme.Accent, Color.Black, 0.2) : UiTheme.TextMuted;
+                e.CellStyle.SelectionForeColor = e.CellStyle.ForeColor;
             }
         }
 
@@ -162,7 +162,6 @@ namespace TeknikServisOtomasyonu.Forms
                 txtUsername.Text = user.Username;
                 txtFullName.Text = user.FullName;
                 SelectRole(user.Role);
-                chkActive.Checked = user.IsActive;
                 txtPassword.Clear();
                 UpdateButtonStates();
             }
@@ -233,8 +232,7 @@ namespace TeknikServisOtomasyonu.Forms
                 {
                     Username = txtUsername.Text.Trim(),
                     FullName = txtFullName.Text.Trim(),
-                    Role = SelectedRole,
-                    IsActive = chkActive.Checked
+                    Role = SelectedRole
                 };
                 int newId = _userManager.Add(user, txtPassword.Text);
                 txtPassword.Clear();
@@ -256,7 +254,7 @@ namespace TeknikServisOtomasyonu.Forms
         }
 
         // [BÖLÜM: Forms > UserManagementForm > btnUpdate_Click]
-        // [AMAÇ: Seçili kullanıcının adını, rolünü ve aktiflik durumunu günceller (şifre değişmez)]
+        // [AMAÇ: Seçili kullanıcının adını ve rolünü günceller (şifre değişmez)]
         // [İÇERİK: Mevcut kayıt GetById ile alınıp yalnız düzenlenebilir alanlar değiştirilir (hash/salt korunur)]
         private void btnUpdate_Click(object? sender, EventArgs e)
         {
@@ -275,7 +273,6 @@ namespace TeknikServisOtomasyonu.Forms
                 user.Username = txtUsername.Text.Trim();
                 user.FullName = txtFullName.Text.Trim();
                 user.Role = SelectedRole;
-                user.IsActive = chkActive.Checked;
                 _userManager.Update(user);
                 LoadUsers(user.Id);
                 DialogHelper.ShowInfo("User updated successfully.");
@@ -368,7 +365,8 @@ namespace TeknikServisOtomasyonu.Forms
         }
 
         // [BÖLÜM: Forms > UserManagementForm > ClearFields]
-        // [AMAÇ: Alanları varsayılana döndürür (rol Technician, aktif) ve seçimi kaldırır]
+        // [AMAÇ: Alanları varsayılana döndürür (rol Technician) ve seçimi kaldırır]
+        // [İÇERİK: Şifre gizli moda döner]
         private void ClearFields()
         {
             _selectedUser = null;
@@ -377,7 +375,7 @@ namespace TeknikServisOtomasyonu.Forms
             txtFullName.Clear();
             txtPassword.Clear();
             SelectRole(UserRole.Technician);
-            chkActive.Checked = true;
+            chkShowPassword.Checked = false;
             dgvUsers.ClearSelection();
             UpdateButtonStates();
         }
@@ -391,6 +389,14 @@ namespace TeknikServisOtomasyonu.Forms
             btnUpdate.Enabled = hasSelection;
             btnDelete.Enabled = hasSelection;
             btnResetPassword.Enabled = hasSelection;
+        }
+
+        // [BÖLÜM: Forms > UserManagementForm > chkShowPassword_CheckedChanged]
+        // [AMAÇ: "Show password" işaretlenince şifre kutusundaki metni görünür yapar]
+        // [İÇERİK: UseSystemPasswordChar özelliği tersine çevrilir]
+        private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
         }
     }
 }
