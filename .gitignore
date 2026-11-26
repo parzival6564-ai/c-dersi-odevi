@@ -1,0 +1,49 @@
+# --- .NET / Visual Studio derleme çıktıları ---
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm64/
+*.pdb
+
+# --- Visual Studio / Rider / VS Code yerel dosyaları ---
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# --- NuGet ---
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+
+# --- Uygulama çalışma zamanı dosyaları ---
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+logs/
+*.log
+selftest_output/
+uitest_output/
+
+# --- Test / kapsam ---
+TestResults/
+coverage/
+*.coverage
+
+# --- İşletim sistemi ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# --- Claude Code oturum dosyaları ---
+.claude/

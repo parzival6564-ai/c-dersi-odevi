@@ -1,0 +1,35 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- [BÖLÜM: Proje Ayarları] [AMAÇ: .NET 8 WinForms hedefi, nullable ve implicit using açık]
+       [NOT: Windows 10 SDK sürümlü TFM (net8.0-windows10.0.19041.0), ScottPlot.WinForms'un bağımlılığı
+             SkiaSharp.Views.WindowsForms'un .NET 8 derlemesini seçebilmesi için gereklidir (aksi halde net462'ye düşer)] -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>TeknikServisOtomasyonu</RootNamespace>
+    <AssemblyName>TeknikServisOtomasyonu</AssemblyName>
+    <!-- [NOT: Makinede yalnız .NET 10 runtime varsa uygulamanın yine çalışması için üst ana sürüme ileri sarma] -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <!-- [BÖLÜM: NuGet Paketleri] [AMAÇ: SQLite (ADO.NET), PDF (QuestPDF), Excel (ClosedXML), Grafik (ScottPlot)] -->
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.11" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <PackageReference Include="ScottPlot.WinForms" Version="5.1.59" />
+  </ItemGroup>
+
+  <!-- [BÖLÜM: Veritabanı Betikleri] [AMAÇ: schema.sql ve seed.sql dosyalarını çıktı klasörüne kopyalar] -->
+  <ItemGroup>
+    <None Update="Database\*.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
+
